@@ -24,6 +24,34 @@
   });
 })();
 
+/* the statement between the hero and the pillars (#home-line): its words start pale and turn to ink one after the other as the page
+   moves, and back when it moves up again. It begins when the text's top edge is 86% down the window and is complete when the
+   text's middle reaches the window's middle. No motion: nothing here runs and the text stands in ink. */
+(function(){
+  var p = document.getElementById('home-line');
+  if (!p || !window.matchMedia || !window.requestAnimationFrame || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var words = [], frag = document.createDocumentFragment();
+  p.textContent.trim().split(/\s+/).forEach(function(t, i){
+    if (i) frag.appendChild(document.createTextNode(' '));
+    var s = document.createElement('span'); s.className = 'w'; s.textContent = t; frag.appendChild(s); words.push(s);
+  });
+  p.textContent = ''; p.appendChild(frag); p.classList.add('is-reveal');
+  var lit = -1, due = false;
+  function place(){
+    due = false;
+    var r = p.getBoundingClientRect(), h = window.innerHeight;
+    var q = (h * .86 - r.top) / (h * .36 + r.height / 2);
+    var n = Math.max(0, Math.min(words.length, Math.round(q * words.length)));
+    if (n === lit) return;
+    lit = n;
+    words.forEach(function(w, i){ w.classList.toggle('on', i < n); });
+  }
+  function ask(){ if (!due){ due = true; requestAnimationFrame(place); } }
+  window.addEventListener('scroll', ask, {passive: true});
+  window.addEventListener('resize', ask);
+  place();
+})();
+
 /* the systems pillar's rotating stack: every few seconds each card moves one place up (data-d, its distance from the middle; home.css does the rest).
    It runs only while its panel is the one that shows and is on screen. No motion: it stands still. */
 (function(){
@@ -62,61 +90,51 @@
   }, {threshold: .4}).observe(q.parentNode);
 })();
 
-/* how Kenner works (#how): with motion allowed the drawing is built step by step, in one of two ways (home.css part 6).
-   Live, from 900px wide and 600px high: the section is taller than the window by four steps while its inside stays in place, and how far
-   the page has moved through it says which of the five layers is in turn; its text is the open one in the list.
-   Flow, narrower than 900px and at least 520px high: the drawing stays under the nav while the list moves past below it, and the layer
-   in turn is the last one whose title has crossed a line a little under the drawing.
-   In both, the layers up to the one in turn are in the drawing, and a click on a title goes to its step.
+/* how Kenner works (#how): with motion allowed the drawing is built step by step (home.css part 6). The section is taller than the
+   window by four steps while its inside stays in place, and how far the page has moved through it says which of the five layers is in
+   turn: the layers up to it are in the drawing and its text is the one that shows. From 900px wide (and 600px high) the list
+   stands beside the drawing and a click on a title goes to its step; narrower (and at least 520px high) the drawing stands above one
+   text at a time, under the nav, whose height the page is told (--how-nav).
    With reduced motion, or on a very low window, nothing here runs: the drawing is complete and every text is open. */
 (function(){
   var sec = document.getElementById('how');
   if (!sec || !window.matchMedia || !window.requestAnimationFrame) return;
   var wide = matchMedia('(min-width:900px) and (min-height:600px)'), narrow = matchMedia('(max-width:899.98px) and (min-height:520px)'),
       still = matchMedia('(prefers-reduced-motion:reduce)');
-  var vis = sec.querySelector('.how-vis'), nav = document.querySelector('.nav');
+  var nav = document.querySelector('.nav');
   var items = [].slice.call(sec.querySelectorAll('.how-list li')), layers = [].slice.call(sec.querySelectorAll('.how-l'));
-  var n = items.length, step = -1, live = false, flow = false, tick = 0;
+  var n = items.length, step = -1, live = false, tick = 0;
   function range(){ return sec.offsetHeight - window.innerHeight; }
   function navBottom(){ return nav ? Math.round(nav.getBoundingClientRect().bottom) : 60; }
-  /* the line a title has to cross: a fifth of the way from the drawing's foot to the window's foot */
-  function line(foot){ return foot + (window.innerHeight - foot) * .2; }
   function set(i){
     if (i === step) return;
     step = i;
+    sec.style.setProperty('--how-i', Math.max(0, i));
     items.forEach(function(li, k){ li.classList.toggle('is-on', k === i); });
     layers.forEach(function(l, k){ l.classList.toggle('is-in', i >= 0 && k <= i); l.classList.toggle('is-cur', k === i); });
   }
   function read(){
     tick = 0;
-    if (live){
-      var r = range(), p = r > 0 ? Math.min(1, Math.max(0, -sec.getBoundingClientRect().top / r)) : 0;
-      set(Math.min(n - 1, Math.floor(p * n)));
-    } else if (flow){
-      var y = line(vis.getBoundingClientRect().bottom), i = 0;
-      items.forEach(function(li, k){ if (li.getBoundingClientRect().top <= y) i = k; });
-      set(i);
-    }
+    if (!live) return;
+    var r = range(), p = r > 0 ? Math.min(1, Math.max(0, -sec.getBoundingClientRect().top / r)) : 0;
+    set(Math.min(n - 1, Math.floor(p * n)));
   }
-  function later(){ if ((live || flow) && !tick) tick = requestAnimationFrame(read); }
+  function later(){ if (live && !tick) tick = requestAnimationFrame(read); }
   function mode(){
-    live = wide.matches && !still.matches;
-    flow = narrow.matches && !still.matches;
+    live = (wide.matches || narrow.matches) && !still.matches;
     sec.classList.toggle('is-live', live);
-    sec.classList.toggle('is-flow', flow);
-    sec.classList.toggle('is-step', live || flow);
-    if (flow) sec.style.setProperty('--how-nav', navBottom() + 'px');
-    items.forEach(function(li){ li.querySelector('button').disabled = !(live || flow); });
-    if (live || flow) read(); else set(-1);
+    sec.classList.toggle('is-step', live);
+    if (live) sec.style.setProperty('--how-nav', navBottom() + 'px');
+    items.forEach(function(li){ li.querySelector('button').disabled = !live; });
+    if (live) read(); else set(-1);
   }
   window.addEventListener('scroll', later, {passive: true});
-  window.addEventListener('resize', function(){ if (flow) sec.style.setProperty('--how-nav', navBottom() + 'px'); later(); });
+  window.addEventListener('resize', function(){ if (live) sec.style.setProperty('--how-nav', navBottom() + 'px'); later(); });
   sec.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('.how-list button');
-    if (!b || !(live || flow)) return;
-    var li = b.closest('li'), i = items.indexOf(li);
-    if (live) window.scrollTo({top: sec.getBoundingClientRect().top + window.scrollY + range() * (i + .5) / n});
-    else window.scrollTo({top: li.getBoundingClientRect().top + window.scrollY - line(navBottom() + vis.offsetHeight) + 12});
+    if (!b || !live) return;
+    var i = items.indexOf(b.closest('li'));
+    window.scrollTo({top: sec.getBoundingClientRect().top + window.scrollY + range() * (i + .5) / n});
   });
   [wide, narrow, still].forEach(function(m){ if (m.addEventListener) m.addEventListener('change', mode); else m.addListener(mode); });
   mode();

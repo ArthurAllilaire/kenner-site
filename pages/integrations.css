@@ -33,6 +33,7 @@
 .int-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;list-style:none;margin:0;padding:0}
 .int-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:18px;border-radius:var(--r-lg);background:var(--ground)}
 .int-logo{--int-k:.5;display:flex;align-items:center;justify-content:center;height:44px;min-width:44px;padding:0 10px;border-radius:var(--r-sm);background:var(--paper);color:var(--ink)}
+.int-ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .int-lg{flex:none;width:calc(var(--w)*var(--int-k)*1px);max-width:none;height:auto;margin-block:-20px}
 img.int-lg{filter:brightness(0)}
 img.int-lg.int-ko{filter:grayscale(1) brightness(.6) contrast(5)}

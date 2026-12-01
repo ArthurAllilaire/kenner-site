@@ -41,7 +41,7 @@
 .secu-docs a svg{width:18px;height:18px}
 
 .secu-glance{display:flex;flex-direction:column;align-items:center;gap:clamp(20px,2.4vw,28px);text-align:center}
-.secu-glance p{max-width:40em;font-size:clamp(17px,1.5vw,20px);line-height:1.55;color:var(--on-night-muted);text-wrap:pretty}
+.secu-glance p{max-width:40em;font-size:clamp(16px,1.3vw,18px);line-height:1.55;color:var(--on-night-muted);text-wrap:pretty}
 
 .secu-faq{display:flex;flex-direction:column;align-items:center;gap:clamp(36px,4.5vw,56px)}
 .secu-qs{width:100%;max-width:760px;border-top:1px solid var(--line)}

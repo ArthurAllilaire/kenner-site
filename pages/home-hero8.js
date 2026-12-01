@@ -9,6 +9,7 @@
   var root = document.querySelector('[data-h8]');
   if (!root || getComputedStyle(root).display === 'none') return;
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (getComputedStyle(root.querySelector('.h8-stage')).display === 'none') return;   /* the photograph stage stands in its place (?hero=ask shows this one) */
   var st = root.querySelector('.h8-stage'), ask = root.querySelector('.h8-ask'), tx = root.querySelector('.h8-ask-tx'), count = root.querySelector('[data-h8-count]');
   var recs = [].slice.call(root.querySelectorAll('.h8-rec')), systems = root.querySelectorAll('.h8-rec[data-sys]').length;
   var PH = tx.getAttribute('data-ph'), DUR = 13000, anims = [], timers = [], lastW = 0, geo = [], held = null, resting = false;
