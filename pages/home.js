@@ -62,17 +62,25 @@
   }, {threshold: .4}).observe(q.parentNode);
 })();
 
-/* how Kenner works (#how): from 900px wide and 600px high, and with motion allowed, the section goes live. It is then taller than the window by four
-   steps while its inside stays in place, and how far the page has moved through it says which of the five layers is in turn:
-   the layers up to that one are in the drawing, and its text is the open one in the list. A click on a title goes to its step.
-   Narrower, or with reduced motion, nothing here runs: the drawing is complete and every text is open (home.css part 6). */
+/* how Kenner works (#how): with motion allowed the drawing is built step by step, in one of two ways (home.css part 6).
+   Live, from 900px wide and 600px high: the section is taller than the window by four steps while its inside stays in place, and how far
+   the page has moved through it says which of the five layers is in turn; its text is the open one in the list.
+   Flow, narrower than 900px and at least 520px high: the drawing stays under the nav while the list moves past below it, and the layer
+   in turn is the last one whose title has crossed a line a little under the drawing.
+   In both, the layers up to the one in turn are in the drawing, and a click on a title goes to its step.
+   With reduced motion, or on a very low window, nothing here runs: the drawing is complete and every text is open. */
 (function(){
   var sec = document.getElementById('how');
   if (!sec || !window.matchMedia || !window.requestAnimationFrame) return;
-  var wide = matchMedia('(min-width:900px) and (min-height:600px)'), still = matchMedia('(prefers-reduced-motion:reduce)');
+  var wide = matchMedia('(min-width:900px) and (min-height:600px)'), narrow = matchMedia('(max-width:899.98px) and (min-height:520px)'),
+      still = matchMedia('(prefers-reduced-motion:reduce)');
+  var vis = sec.querySelector('.how-vis'), nav = document.querySelector('.nav');
   var items = [].slice.call(sec.querySelectorAll('.how-list li')), layers = [].slice.call(sec.querySelectorAll('.how-l'));
-  var n = items.length, step = -1, live = false, tick = 0;
+  var n = items.length, step = -1, live = false, flow = false, tick = 0;
   function range(){ return sec.offsetHeight - window.innerHeight; }
+  function navBottom(){ return nav ? Math.round(nav.getBoundingClientRect().bottom) : 60; }
+  /* the line a title has to cross: a fifth of the way from the drawing's foot to the window's foot */
+  function line(foot){ return foot + (window.innerHeight - foot) * .2; }
   function set(i){
     if (i === step) return;
     step = i;
@@ -81,25 +89,35 @@
   }
   function read(){
     tick = 0;
-    if (!live) return;
-    var r = range(), p = r > 0 ? Math.min(1, Math.max(0, -sec.getBoundingClientRect().top / r)) : 0;
-    set(Math.min(n - 1, Math.floor(p * n)));
+    if (live){
+      var r = range(), p = r > 0 ? Math.min(1, Math.max(0, -sec.getBoundingClientRect().top / r)) : 0;
+      set(Math.min(n - 1, Math.floor(p * n)));
+    } else if (flow){
+      var y = line(vis.getBoundingClientRect().bottom), i = 0;
+      items.forEach(function(li, k){ if (li.getBoundingClientRect().top <= y) i = k; });
+      set(i);
+    }
   }
-  function later(){ if (live && !tick) tick = requestAnimationFrame(read); }
+  function later(){ if ((live || flow) && !tick) tick = requestAnimationFrame(read); }
   function mode(){
     live = wide.matches && !still.matches;
+    flow = narrow.matches && !still.matches;
     sec.classList.toggle('is-live', live);
-    items.forEach(function(li){ li.querySelector('button').disabled = !live; });
-    if (live) read(); else set(-1);
+    sec.classList.toggle('is-flow', flow);
+    sec.classList.toggle('is-step', live || flow);
+    if (flow) sec.style.setProperty('--how-nav', navBottom() + 'px');
+    items.forEach(function(li){ li.querySelector('button').disabled = !(live || flow); });
+    if (live || flow) read(); else set(-1);
   }
   window.addEventListener('scroll', later, {passive: true});
-  window.addEventListener('resize', later);
+  window.addEventListener('resize', function(){ if (flow) sec.style.setProperty('--how-nav', navBottom() + 'px'); later(); });
   sec.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('.how-list button');
-    if (!b || !live) return;
-    var i = items.indexOf(b.closest('li'));
-    window.scrollTo({top: sec.getBoundingClientRect().top + window.scrollY + range() * (i + .5) / n});
+    if (!b || !(live || flow)) return;
+    var li = b.closest('li'), i = items.indexOf(li);
+    if (live) window.scrollTo({top: sec.getBoundingClientRect().top + window.scrollY + range() * (i + .5) / n});
+    else window.scrollTo({top: li.getBoundingClientRect().top + window.scrollY - line(navBottom() + vis.offsetHeight) + 12});
   });
-  [wide, still].forEach(function(m){ if (m.addEventListener) m.addEventListener('change', mode); else m.addListener(mode); });
+  [wide, narrow, still].forEach(function(m){ if (m.addEventListener) m.addEventListener('change', mode); else m.addListener(mode); });
   mode();
 })();
