@@ -61,3 +61,45 @@
     if (es[es.length - 1].isIntersecting) timer = setInterval(step, 4200);
   }, {threshold: .4}).observe(q.parentNode);
 })();
+
+/* how Kenner works (#how): from 900px wide and 600px high, and with motion allowed, the section goes live. It is then taller than the window by four
+   steps while its inside stays in place, and how far the page has moved through it says which of the five layers is in turn:
+   the layers up to that one are in the drawing, and its text is the open one in the list. A click on a title goes to its step.
+   Narrower, or with reduced motion, nothing here runs: the drawing is complete and every text is open (home.css part 6). */
+(function(){
+  var sec = document.getElementById('how');
+  if (!sec || !window.matchMedia || !window.requestAnimationFrame) return;
+  var wide = matchMedia('(min-width:900px) and (min-height:600px)'), still = matchMedia('(prefers-reduced-motion:reduce)');
+  var items = [].slice.call(sec.querySelectorAll('.how-list li')), layers = [].slice.call(sec.querySelectorAll('.how-l'));
+  var n = items.length, step = -1, live = false, tick = 0;
+  function range(){ return sec.offsetHeight - window.innerHeight; }
+  function set(i){
+    if (i === step) return;
+    step = i;
+    items.forEach(function(li, k){ li.classList.toggle('is-on', k === i); });
+    layers.forEach(function(l, k){ l.classList.toggle('is-in', i >= 0 && k <= i); l.classList.toggle('is-cur', k === i); });
+  }
+  function read(){
+    tick = 0;
+    if (!live) return;
+    var r = range(), p = r > 0 ? Math.min(1, Math.max(0, -sec.getBoundingClientRect().top / r)) : 0;
+    set(Math.min(n - 1, Math.floor(p * n)));
+  }
+  function later(){ if (live && !tick) tick = requestAnimationFrame(read); }
+  function mode(){
+    live = wide.matches && !still.matches;
+    sec.classList.toggle('is-live', live);
+    items.forEach(function(li){ li.querySelector('button').disabled = !live; });
+    if (live) read(); else set(-1);
+  }
+  window.addEventListener('scroll', later, {passive: true});
+  window.addEventListener('resize', later);
+  sec.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('.how-list button');
+    if (!b || !live) return;
+    var i = items.indexOf(b.closest('li'));
+    window.scrollTo({top: sec.getBoundingClientRect().top + window.scrollY + range() * (i + .5) / n});
+  });
+  [wide, still].forEach(function(m){ if (m.addEventListener) m.addEventListener('change', mode); else m.addListener(mode); });
+  mode();
+})();
