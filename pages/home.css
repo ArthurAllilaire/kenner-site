@@ -258,33 +258,42 @@ html:not([data-loop="on"]) #foundation{display:none}
 @keyframes how-led{0%,100%{opacity:.25}50%{opacity:1}}
 @keyframes how-run{0%{transform:translate(-86px,-52px);opacity:0}6%{opacity:1}30%{transform:translate(-16px,-52px)}64%{transform:translate(-16px,52px)}92%{transform:translate(86px,52px);opacity:1}100%{transform:translate(86px,52px);opacity:0}}
 @keyframes how-glow{0%,100%{opacity:.7}50%{opacity:1}}
+.how{--how-vh:100vh}
+@supports (height:100svh){.how{--how-vh:100svh}}
+.how.is-step .how-l{opacity:0;transform:translateY(-26px);transition:opacity .45s ease,transform .7s var(--ease)}
+.how.is-step .how-l.is-in{--how-a:.3;opacity:1;transform:none}
+.how.is-step .how-l.is-cur{--how-a:.9}
+.how.is-step .how-top.is-in{--how-a:.95}
+.how.is-step .how-l.is-cur .led{animation:how-led 2.8s ease-in-out infinite}
+.how.is-step .nw,.how.is-step .lw{opacity:0}
+.how.is-step .is-cur .nw,.how.is-step .is-cur .lw{opacity:1;transition:opacity .6s ease var(--d,0s)}
+.how.is-step .lit .f{fill:var(--how-face)}
+.how.is-step .is-cur .lit .f{fill:#fff;transition:fill .45s ease var(--d,0s),stroke-opacity .4s ease}
+.how.is-step .is-cur .pu{animation:how-run 3.4s cubic-bezier(.45,0,.55,1) .5s infinite}
+.how.is-step .is-cur .glow{animation:how-glow 4.5s ease-in-out infinite}
+.how.is-step .how-list h3{color:rgba(255,255,255,.46);transition:color .3s ease}
+.how.is-step .how-list li.is-on h3{color:#fff}
+@media (max-width:899.98px){
+  .how.is-flow .how-in{display:block;padding-bottom:0}
+  .how.is-flow .how-vis{position:sticky;top:var(--how-nav,60px);z-index:2;width:auto;max-width:none;margin:20px calc(-1*var(--gr)) 0 calc(-1*var(--gl));padding-top:10px;background:var(--night)}
+  .how.is-flow .how-vis::after{content:"";position:absolute;left:0;right:0;top:100%;height:32px;background:linear-gradient(var(--night),rgba(10,11,30,0));pointer-events:none}
+  .how.is-flow .how-svg{width:auto;max-width:100%;height:clamp(210px,calc(var(--how-vh)*.4),360px);margin-inline:auto}
+  .how.is-flow .how-list{padding:40px 0 calc(var(--how-vh)*.3)}
+  .how.is-flow .how-list li{min-height:calc(var(--how-vh)*.44);padding:0;border:0}
+}
 @media (min-width:900px){
   .how-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;column-gap:clamp(40px,6vw,96px);align-items:start}
   .how-head{grid-column:1;grid-row:1}
   .how-vis{grid-column:1;grid-row:2;margin:0}
   .how-list{grid-column:2;grid-row:1/-1;align-self:center}
-  .how.is-live{--how-vh:100vh;--how-step:56vh;height:calc(var(--how-vh) + 4*var(--how-step))}
-  @supports (height:100svh){.how.is-live{--how-vh:100svh}}
+  .how.is-live{--how-step:56vh;height:calc(var(--how-vh) + 4*var(--how-step))}
   .how.is-live .how-pin{position:sticky;top:0;display:flex;align-items:center;height:var(--how-vh)}
   .how.is-live .how-in{width:100%;row-gap:8px;padding-block:84px 24px}
   .how.is-live .how-svg{height:min(60vh,540px)}
-  .how.is-live .how-l{opacity:0;transform:translateY(-26px);transition:opacity .45s ease,transform .7s var(--ease)}
-  .how.is-live .how-l.is-in{--how-a:.3;opacity:1;transform:none}
-  .how.is-live .how-l.is-cur{--how-a:.9}
-  .how.is-live .how-top.is-in{--how-a:.95}
-  .how.is-live .how-l.is-cur .led{animation:how-led 2.8s ease-in-out infinite}
-  .how.is-live .nw,.how.is-live .lw{opacity:0}
-  .how.is-live .is-cur .nw,.how.is-live .is-cur .lw{opacity:1;transition:opacity .6s ease var(--d,0s)}
-  .how.is-live .lit .f{fill:var(--how-face)}
-  .how.is-live .is-cur .lit .f{fill:#fff;transition:fill .45s ease var(--d,0s),stroke-opacity .4s ease}
-  .how.is-live .is-cur .pu{animation:how-run 3.4s cubic-bezier(.45,0,.55,1) .5s infinite}
-  .how.is-live .is-cur .glow{animation:how-glow 4.5s ease-in-out infinite}
   .how.is-live .how-list{padding-left:28px;border-left:1px solid var(--night-line)}
   .how.is-live .how-list li{position:relative;padding:11px 0;border:0}
   .how.is-live .how-list li::before{content:"";position:absolute;left:-29px;top:13px;width:2px;height:clamp(22px,2.2vw,30px);background:#fff;opacity:0;transition:opacity .3s ease}
   .how.is-live .how-list li.is-on::before{opacity:1}
-  .how.is-live .how-list h3{color:rgba(255,255,255,.46);transition:color .3s ease}
-  .how.is-live .how-list li.is-on h3{color:#fff}
   .how.is-live .how-d{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .45s var(--ease),opacity .3s ease}
   .how.is-live .how-d p{min-height:0;overflow:hidden}
   .how.is-live li.is-on .how-d{grid-template-rows:1fr;opacity:1}
