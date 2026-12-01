@@ -10,7 +10,7 @@
 (function(){
   /* the draft switches: ?scheme=blue|mix, ?grain=on (first light with its grain; without is the default), ?browse=tilt (Browse turned in space).
      Each sets data-<name> on <html> and stays on every link inside the site */
-  var ALLOWED = {scheme:['blue','mix'], grain:['on'], browse:['tilt'], impact:['four'], posts:['3'], found:['pieces','story'], corners:['round'], claim:['control'], chs:['lit','tiles'], pillars:['cards'], hero:['vans'], loop:['on'], vis:['plain','glow','none','dots','tint','blue','ink','cells'], tone:['light','glow','fields','blue','print','rise','rays','day','beam','photo'], rails:['off'], frame:['plain'], photo:['one'], real:['scatter'], band:['sky','photo','blue']}, q = new URLSearchParams(location.search), on = {}, any = false;
+  var ALLOWED = {scheme:['blue','mix'], grain:['on'], browse:['tilt'], impact:['four'], posts:['3'], found:['pieces','story'], corners:['round'], claim:['control'], chs:['lit','tiles'], pillars:['cards'], hero:['vans','ask'], loop:['on'], vis:['plain','glow','none','dots','tint','blue','ink','cells'], tone:['light','glow','fields','blue','print','rise','rays','day','beam','photo'], rails:['off'], frame:['plain'], photo:['one'], real:['scatter'], band:['sky','photo','blue']}, q = new URLSearchParams(location.search), on = {}, any = false;
   Object.keys(ALLOWED).forEach(function(k){ var v = q.get(k); if (ALLOWED[k].indexOf(v) < 0) return; on[k] = v; any = true; document.documentElement.setAttribute('data-' + k, v); });
   if (!any) return;
   /* ?scheme=mix: a draft with a different first light in every panel; its rules live in their own file, beside this one */

@@ -3,7 +3,8 @@
       in-call messages arrive on the phone's screen at their times, and one short line says what is being said.
       The logic is the home page's hero call (index.html before v6), with the same cues, speed and message times.
    2. The phone's scale as a number, for a browser whose CSS cannot divide two lengths.
-   3. The channel row: one tile is lit and its line stands under the row. */
+   3. The channel row: one tile is lit and its line stands under the row.
+   4. The form that fills itself (#forms): a play for each of its two ways. */
 (function(){
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function(id){ return document.getElementById(id); };
@@ -157,6 +158,13 @@
     }
     cta.addEventListener('click', toggle);
     mk.addEventListener('click', toggle);
+    /* arriving from the home page's hero ("Listen to the call", address ending in #listen): the visitor has asked for the call, so it
+       starts at once where the browser lets a page play sound without a press on this page (a first try says so). Where it
+       does not, the call waits at rest for its own control, as on any other visit */
+    if (location.hash === '#listen'){
+      var first; try { first = aud.play(); } catch (e) {}
+      if (first && first.then) first.then(function(){ aud.pause(); try { aud.currentTime = 0; } catch (e) {} if (!play) toggle(); }, function(){});
+    }
     aud.addEventListener('playing', function(){
       if (!play) return;
       sound = true; wait = false; if (isFinite(aud.duration) && aud.duration > 1) dur = aud.duration;
@@ -226,5 +234,74 @@
     row.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse' && !row.contains(document.activeElement)) hold(false); });
     document.addEventListener('visibilitychange', plan);
     if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ es.forEach(function(e){ seen = e.isIntersecting; plan(); }); }, {threshold: .6}).observe(row);
+  })();
+
+  /* ---- 4. the form fills itself (#tech-fill) ----
+     Two plays. Photos: the twenty photographs land, then each is read in its turn; two belong to one setting (its code, its value),
+     and when the second has been read the setting goes into its field. Voice: the technician's words come one by one, and a setting
+     goes into its field with the last word of its phrase. While the stage is in view the two follow one another with a rest
+     between; a press on one of the two buttons plays that way now. With reduced motion a press only changes what shows. */
+  (function(){
+    var st = $('tech-fill'), said = $('tech-fill-said'), count = $('tech-fill-count');
+    if (!st || !said || !count) return;
+    var nav = st.parentNode.querySelector('.tech-fill-nav'), tabs = nav ? [].slice.call(nav.querySelectorAll('button')) : [];
+    var pics = [].slice.call(st.querySelectorAll('.tech-fill-ph')), fields = [].slice.call(st.querySelectorAll('.tech-fill-f'));
+    function show(mode){ st.setAttribute('data-mode', mode); tabs.forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode)); }); }
+    if (still){ tabs.forEach(function(b){ b.addEventListener('click', function(){ show(b.getAttribute('data-mode')); }); }); return; }
+    /* the phrases of the call, in the order of the fields: the words are the page's own, cut where a setting ends */
+    var PHRASES = ['Setpoint is zero,', 'differential four.', 'Defrost every six hours,', 'ends at fifty,', 'thirty minutes at most.', 'Drip time two,', 'fan delay three.', 'High alarm fifteen,', 'low alarm minus ten,', 'alarm delay thirty.'];
+    var words = [], ends = [], timers = [], seen = false, idle = true, filled = 0;
+    said.textContent = '';
+    PHRASES.forEach(function(p, k){
+      p.split(' ').forEach(function(t){
+        if (words.length) said.appendChild(document.createTextNode(' '));
+        var s = document.createElement('span'); s.className = 'w on'; s.textContent = t; said.appendChild(s); words.push(s);
+      });
+      ends[words.length - 1] = k;
+    });
+    st.classList.add('is-js');
+    pics.forEach(function(p){ p.classList.add('is-read'); });
+    function at(ms, fn){ timers.push(setTimeout(fn, ms)); }
+    function clear(){ timers.forEach(clearTimeout); timers = []; st.classList.remove('is-talk'); }
+    function tell(){ count.textContent = filled + ' of ' + fields.length + ' filled'; count.classList.toggle('is-done', filled === fields.length); }
+    function empty(){ filled = 0; fields.forEach(function(f){ f.classList.add('is-empty'); f.classList.remove('is-new'); }); tell(); }
+    function fill(k){ var f = fields[k]; if (!f) return; f.classList.remove('is-empty'); f.classList.add('is-new'); filled = Math.max(filled, k + 1); tell(); }
+    function play(mode){
+      clear(); show(mode); empty(); idle = false;
+      var end;
+      if (mode === 'photos'){
+        pics.forEach(function(p, i){
+          p.classList.remove('is-read', 'is-now'); p.classList.add('is-off');
+          at(250 + i * 45, function(){ p.classList.remove('is-off'); });
+        });
+        var t0 = 250 + pics.length * 45 + 500, each = 115;
+        pics.forEach(function(p, i){
+          at(t0 + i * each, function(){
+            if (i) pics[i - 1].classList.remove('is-now');
+            p.classList.add('is-now', 'is-read');
+            if (i % 2) fill((i - 1) / 2);
+          });
+        });
+        end = t0 + pics.length * each + 260;
+        at(end, function(){ pics[pics.length - 1].classList.remove('is-now'); });
+      } else {
+        words.forEach(function(w){ w.classList.remove('on'); });
+        at(500, function(){ st.classList.add('is-talk'); });
+        words.forEach(function(w, i){
+          at(700 + i * 112, function(){ w.classList.add('on'); if (ends[i] !== undefined) fill(ends[i]); });
+        });
+        end = 700 + words.length * 112 + 300;
+        at(end, function(){ st.classList.remove('is-talk'); });
+      }
+      /* after a rest the other way plays, as long as the stage is in view */
+      at(end + 3600, function(){ if (seen && !document.hidden) play(mode === 'photos' ? 'voice' : 'photos'); else idle = true; });
+    }
+    tabs.forEach(function(b){ b.addEventListener('click', function(){ play(b.getAttribute('data-mode')); }); });
+    if ('IntersectionObserver' in window){
+      new IntersectionObserver(function(es){
+        seen = es[es.length - 1].isIntersecting;
+        if (seen && idle) play(st.getAttribute('data-mode'));
+      }, {threshold: .45}).observe(st);
+    }
   })();
 })();
