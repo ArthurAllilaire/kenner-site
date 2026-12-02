@@ -1,10 +1,10 @@
 /* Technicians page: its own script. Loaded by technicians.html with defer, after site.js (the nav).
    1. The hero call: the mark on the phone is the voice. One control plays the recorded call (audio/debrief.mp3); the two
-      in-call messages arrive on the phone's screen at their times, and one short line says what is being said.
+      lines of what Kenner does arrive at their times and stay, and one short line says what is being said.
       The logic is the home page's hero call (index.html before v6), with the same cues, speed and message times.
    2. The phone's scale as a number, for a browser whose CSS cannot divide two lengths.
    3. The channel row: one tile is lit and its line stands under the row.
-   4. The form that fills itself (#forms): a play for each of its two ways. */
+   4. A day with Kenner (#day): the card in turn, Kenner's mark on it, the line up to it. */
 (function(){
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function(id){ return document.getElementById(id); };
@@ -53,8 +53,8 @@
       [42.7, '', 'Cheers Kenner, see you later.'],        /* * */
       [45.2, 'K', 'See you later.']                       /* * */
     ], capAt = -1;
-    /* messages that arrive during the call: element, the second it arrives, how long it stays (the home page's times) */
-    var MSGS = [['tech-note', 29.5, 2.5], ['tech-act', 41.4, 2.5]].map(function(m){ return {el: $(m[0]), at: m[1], stay: m[2], state: 0}; }).filter(function(m){ return m.el; });
+    /* what Kenner does during the call: each line arrives at its second (data-at, recording seconds) and stays */
+    var MSGS = [].map.call(document.querySelectorAll('#tech-evs li[data-at]'), function(el){ return {el: el, at: parseFloat(el.dataset.at), on: false}; }), hold = 0;
     /* the call plays a little faster than it was recorded; the cues stay in recording seconds because they follow the audio's own clock */
     var SPEED = 1.1;
     aud.defaultPlaybackRate = aud.playbackRate = SPEED;
@@ -108,10 +108,9 @@
       if (play){
         if (sound) T = aud.currentTime; else if (!wait) T += (now - last) / 1000 * SPEED;
         last = now;
-        if (T >= dur) stop(true);
+        if (T >= dur) stop(true, true);
         else {
-          /* each message arrives as Kenner says it is done, stays a moment, and leaves */
-          MSGS.forEach(function(m){ if (m.state === 0 && T >= m.at){ m.state = 1; m.el.classList.remove('tech-out'); } if (m.state === 1 && T >= m.at + m.stay){ m.state = 2; m.el.classList.add('tech-gone'); } });
+          MSGS.forEach(function(m){ if (!m.on && T >= m.at){ m.on = true; m.el.classList.add('is-on'); } });
           var k = 0; while (k < CUES.length - 1 && CUES[k + 1][0] <= T) k++;
           if (k !== capAt){ capAt = k; capI.hidden = CUES[k][1] !== 'K'; capS.textContent = CUES[k][2]; cap.classList.toggle('tech-cap-k', CUES[k][1] === 'K'); }
           face();
@@ -120,11 +119,11 @@
       draw(now);
       if (!still || play) raf = requestAnimationFrame(tick);
     }
-    function msgReset(){ MSGS.forEach(function(m){ m.state = 0; m.el.classList.remove('tech-gone'); m.el.classList.add('tech-out'); }); }
-    function stop(reset){
+    function msgReset(){ clearTimeout(hold); MSGS.forEach(function(m){ m.on = false; m.el.classList.remove('is-on'); }); }
+    function stop(reset, ended){   /* ended: the call ran to its end, so what Kenner did stays for a moment before it goes */
       play = false; if (sound) aud.pause();
       phone.classList.remove('tech-playing'); cta.setAttribute('aria-pressed', 'false');
-      if (reset){ T = 0; capAt = -1; capS.textContent = ''; capI.hidden = true; cap.classList.remove('tech-cap-k'); msgReset(); }
+      if (reset){ T = 0; capAt = -1; capS.textContent = ''; capI.hidden = true; cap.classList.remove('tech-cap-k'); if (ended){ MSGS.forEach(function(m){ m.on = true; m.el.classList.add('is-on'); }); clearTimeout(hold); hold = setTimeout(msgReset, 4000); } else msgReset(); }
       face();
     }
     /* the sound runs through an analyser so the rays can follow the voice. iOS starts an AudioContext only inside the tap that asks for it,
@@ -169,7 +168,7 @@
       if (!play) return;
       sound = true; wait = false; if (isFinite(aud.duration) && aud.duration > 1) dur = aud.duration;
     });
-    aud.addEventListener('ended', function(){ if (play) stop(true); });
+    aud.addEventListener('ended', function(){ if (play) stop(true, true); });
     /* something outside the page paused the sound (a media key, a call coming in): show the call as paused, so one tap resumes it */
     aud.addEventListener('pause', function(){ if (play && sound && !aud.ended) stop(false); });
     aud.addEventListener('error', function(){ sound = false; wait = false; });
@@ -236,72 +235,112 @@
     if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ es.forEach(function(e){ seen = e.isIntersecting; plan(); }); }, {threshold: .6}).observe(row);
   })();
 
-  /* ---- 4. the form fills itself (#tech-fill) ----
-     Two plays. Photos: the twenty photographs land, then each is read in its turn; two belong to one setting (its code, its value),
-     and when the second has been read the setting goes into its field. Voice: the technician's words come one by one, and a setting
-     goes into its field with the last word of its phrase. While the stage is in view the two follow one another with a rest
-     between; a press on one of the two buttons plays that way now. With reduced motion a press only changes what shows. */
+  /* ---- 4. a day with Kenner (section #day, line #tech-day) ----
+     Four cards left and right of a line. With motion allowed a card waits (pale photograph, grey bars, "Queued") until
+     its top has come 70% of the way up the window; then it is .is-on for good, its pieces come one after the other (the
+     styles do that, each piece has its delay) and after its time (data-end, ms) it is .is-done. This script numbers
+     the form's fields that show (--k) and runs the two counters (data-count: the fields filled, the quote's total).
+     The card last reached is the one in turn (.is-now): Kenner's mark hops onto its photograph (an arc, --mx and --my
+     at rest) and turns while that card is filling; the dark part of the line reaches its time (--p); the small sign
+     beside the line stands at that time, on the side the card is not on, and says "Now" until the card is done.
+     Before the first card is reached the mark rests on its photograph.
+     Without this script, or with reduced motion, the styles show every card complete. ---- */
   (function(){
-    var st = $('tech-fill'), said = $('tech-fill-said'), count = $('tech-fill-count');
-    if (!st || !said || !count) return;
-    var nav = st.parentNode.querySelector('.tech-fill-nav'), tabs = nav ? [].slice.call(nav.querySelectorAll('button')) : [];
-    var pics = [].slice.call(st.querySelectorAll('.tech-fill-ph')), fields = [].slice.call(st.querySelectorAll('.tech-fill-f'));
-    function show(mode){ st.setAttribute('data-mode', mode); tabs.forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode)); }); }
-    if (still){ tabs.forEach(function(b){ b.addEventListener('click', function(){ show(b.getAttribute('data-mode')); }); }); return; }
-    /* the phrases of the call, in the order of the fields: the words are the page's own, cut where a setting ends */
-    var PHRASES = ['Setpoint is zero,', 'differential four.', 'Defrost every six hours,', 'ends at fifty,', 'thirty minutes at most.', 'Drip time two,', 'fan delay three.', 'High alarm fifteen,', 'low alarm minus ten,', 'alarm delay thirty.'];
-    var words = [], ends = [], timers = [], seen = false, idle = true, filled = 0;
-    said.textContent = '';
-    PHRASES.forEach(function(p, k){
-      p.split(' ').forEach(function(t){
-        if (words.length) said.appendChild(document.createTextNode(' '));
-        var s = document.createElement('span'); s.className = 'w on'; s.textContent = t; said.appendChild(s); words.push(s);
-      });
-      ends[words.length - 1] = k;
+    var line = $('tech-day');
+    if (!line) return;
+    /* the form's fields that show (a phone shows fewer settings): their number is what the counter says and runs to */
+    var fields = [].filter.call(line.querySelectorAll('.tech-fill-f'), function(f){ return f.offsetParent !== null; });
+    [].forEach.call(line.querySelectorAll('.tech-day-src .tech-day-n'), function(el){
+      el.dataset.count = fields.length; el.dataset.tpl = '{n} of ' + fields.length + ' fields'; el.dataset.dur = fields.length * 110;
+      el.textContent = fields.length + ' of ' + fields.length + ' fields';
     });
-    st.classList.add('is-js');
-    pics.forEach(function(p){ p.classList.add('is-read'); });
-    function at(ms, fn){ timers.push(setTimeout(fn, ms)); }
-    function clear(){ timers.forEach(clearTimeout); timers = []; st.classList.remove('is-talk'); }
-    function tell(){ count.textContent = filled + ' of ' + fields.length + ' filled'; count.classList.toggle('is-done', filled === fields.length); }
-    function empty(){ filled = 0; fields.forEach(function(f){ f.classList.add('is-empty'); f.classList.remove('is-new'); }); tell(); }
-    function fill(k){ var f = fields[k]; if (!f) return; f.classList.remove('is-empty'); f.classList.add('is-new'); filled = Math.max(filled, k + 1); tell(); }
-    function play(mode){
-      clear(); show(mode); empty(); idle = false;
-      var end;
-      if (mode === 'photos'){
-        pics.forEach(function(p, i){
-          p.classList.remove('is-read', 'is-now'); p.classList.add('is-off');
-          at(250 + i * 45, function(){ p.classList.remove('is-off'); });
+    if (still) return;
+    var steps = [].slice.call(line.querySelectorAll('.tech-day-step')), mk = line.querySelector('.tech-day-mk'), rail = line.querySelector('.tech-day-rail'), sign = line.querySelector('.tech-day-now');
+    if (!steps.length || !mk || !rail || !sign) return;
+    var seats = steps.map(function(s){ return s.querySelector('.tech-day-seat'); }), ats = steps.map(function(s){ return s.querySelector('.tech-day-at'); }), cards = steps.map(function(s){ return s.querySelector('.tech-day-card'); });
+    var signB = sign.querySelector('b'), signN = sign.querySelector('span');
+    var narrow = window.matchMedia('(max-width:899.98px)'), cur = -1, tick = 0, done = [], at = null, flight = null, swap = 0;
+    fields.forEach(function(f, k){ f.style.setProperty('--k', k); });
+    line.classList.add('is-js');
+
+    /* a number that runs up to its value once its card is on */
+    function count(el){
+      var to = parseFloat(el.dataset.count), dec = parseInt(el.dataset.dec || '0', 10), tpl = el.dataset.tpl || '{n}', dur = parseInt(el.dataset.dur || '800', 10), t0 = 0;
+      function show(v){ el.textContent = tpl.replace('{n}', v.toFixed(dec)); }
+      show(0);
+      setTimeout(function(){
+        requestAnimationFrame(function step(t){
+          if (!t0) t0 = t;
+          var k = Math.min(1, (t - t0) / dur);
+          show(dec ? to * (1 - Math.pow(1 - k, 3)) : Math.round(to * k));
+          if (k < 1) requestAnimationFrame(step);
         });
-        var t0 = 250 + pics.length * 45 + 500, each = 115;
-        pics.forEach(function(p, i){
-          at(t0 + i * each, function(){
-            if (i) pics[i - 1].classList.remove('is-now');
-            p.classList.add('is-now', 'is-read');
-            if (i % 2) fill((i - 1) / 2);
-          });
-        });
-        end = t0 + pics.length * each + 260;
-        at(end, function(){ pics[pics.length - 1].classList.remove('is-now'); });
-      } else {
-        words.forEach(function(w){ w.classList.remove('on'); });
-        at(500, function(){ st.classList.add('is-talk'); });
-        words.forEach(function(w, i){
-          at(700 + i * 112, function(){ w.classList.add('on'); if (ends[i] !== undefined) fill(ends[i]); });
-        });
-        end = 700 + words.length * 112 + 300;
-        at(end, function(){ st.classList.remove('is-talk'); });
+      }, parseInt(el.dataset.delay || '0', 10));
+    }
+    var counters = steps.map(function(s){ var c = [].slice.call(s.querySelectorAll('[data-count]')); c.forEach(function(el){ el.textContent = (el.dataset.tpl || '{n}').replace('{n}', (0).toFixed(parseInt(el.dataset.dec || '0', 10))); }); return c; });
+
+    function spot(n){   /* where the mark rests on card n, and where that card's time is on the line */
+      var lr = line.getBoundingClientRect(), sr = seats[n].getBoundingClientRect(), rr = rail.getBoundingClientRect(), ar = ats[n].getBoundingClientRect();
+      return {x: sr.left - lr.left, y: sr.top - lr.top, t: ar.top + ar.height / 2 - lr.top, p: Math.min(1, Math.max(0, (ar.top + ar.height / 2 - rr.top) / rr.height))};
+    }
+    function say(n){   /* the sign: which card, and whether it is still being worked on */
+      signN.textContent = (n + 1) + ' of ' + steps.length;
+      signB.textContent = done[n] ? 'Done' : 'Now';
+      sign.classList.toggle('is-busy', !done[n]);
+    }
+    function put(move){
+      var n = Math.max(cur, 0), s = spot(n), from = at;
+      at = s;
+      mk.style.setProperty('--mx', s.x.toFixed(1) + 'px'); mk.style.setProperty('--my', s.y.toFixed(1) + 'px');
+      rail.style.setProperty('--p', cur < 0 ? 0 : s.p.toFixed(4));
+      steps.forEach(function(el, i){ el.classList.toggle('is-now', i === n); });
+      if (flight) { flight.cancel(); flight = null; }
+      if (move && from && mk.animate && (from.x !== s.x || from.y !== s.y)){
+        /* a hop: along an arc that rises over the straight way, a little larger at the top */
+        var frames = [], lift = Math.min(90, 34 + Math.abs(s.y - from.y) * .12), i, k, h;
+        for (i = 0; i <= 12; i++){
+          k = i / 12; h = 4 * k * (1 - k);
+          frames.push({transform: 'translate(' + (from.x + (s.x - from.x) * k).toFixed(1) + 'px,' + (from.y + (s.y - from.y) * k - lift * h).toFixed(1) + 'px) scale(' + (1 + .16 * h).toFixed(3) + ')'});
+        }
+        flight = mk.animate(frames, {duration: 760, easing: 'cubic-bezier(.4,0,.2,1)'});
       }
-      /* after a rest the other way plays, as long as the stage is in view */
-      at(end + 3600, function(){ if (seen && !document.hidden) play(mode === 'photos' ? 'voice' : 'photos'); else idle = true; });
+      /* the sign leaves, takes its new place and words, and comes back */
+      clearTimeout(swap);
+      var place = function(){
+        sign.style.setProperty('--ny', (s.t - 10).toFixed(1) + 'px');
+        sign.classList.toggle('is-l', steps[n].classList.contains('is-r') && !narrow.matches);
+        say(n); sign.classList.toggle('is-off', cur < 0);
+      };
+      if (move){ sign.classList.add('is-off'); swap = setTimeout(place, 260); } else place();
     }
-    tabs.forEach(function(b){ b.addEventListener('click', function(){ play(b.getAttribute('data-mode')); }); });
-    if ('IntersectionObserver' in window){
-      new IntersectionObserver(function(es){
-        seen = es[es.length - 1].isIntersecting;
-        if (seen && idle) play(st.getAttribute('data-mode'));
-      }, {threshold: .45}).observe(st);
+    function work(n){   /* card n starts: its counters run, the mark turns for as long as it takes, then it is done */
+      var ms = parseInt(steps[n].dataset.end || '2500', 10);
+      counters[n].forEach(count);
+      setTimeout(function(){ done[n] = true; steps[n].classList.add('is-done'); if (Math.max(cur, 0) === n) say(n); }, ms);
+      return ms;
     }
+    function place(){
+      tick = 0;
+      var edge = window.innerHeight * .7, n = -1, busy = 0;
+      cards.forEach(function(c, i){ if (c.getBoundingClientRect().top < edge) n = i; });
+      steps.forEach(function(s, i){
+        if (i > n || s.classList.contains('is-on')) return;
+        s.classList.add('is-on');
+        var ms = work(i); if (i === n) busy = ms;
+      });
+      if (n === cur) return;
+      cur = n; put(true);
+      if (busy){
+        mk.classList.remove('is-busy'); void mk.offsetWidth;
+        mk.style.setProperty('--busy', busy + 'ms'); mk.classList.add('is-busy');
+      }
+    }
+    function later(){ if (!tick) tick = requestAnimationFrame(place); }
+
+    put(false); place();
+    window.addEventListener('scroll', later, {passive: true});
+    window.addEventListener('resize', function(){ put(false); later(); });
+    window.addEventListener('load', function(){ put(false); });
+    if ('ResizeObserver' in window) new ResizeObserver(function(){ put(false); }).observe(line);
   })();
 })();

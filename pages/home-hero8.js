@@ -3,7 +3,150 @@
       box, shrinking and fading; data-p is where it stands in the loop at the start, and in the still picture;
    2. the plug line counts the systems as their first record arrives;
    3. example questions are typed into the ask box, one after the other.
-   Motion is transform and opacity only, and rests while the hero is off screen. With reduced motion nothing runs. */
+   Motion is transform and opacity only, and rests while the hero is off screen. With reduced motion nothing runs.
+   Parts 1 to 3 belong to the chat stage (.h8-stage, ?hero=ask). The stage shown since 2026-12-01 is the photograph row:
+   0. the photograph row (.h9-stage): three slides, the one in turn in the middle. The row follows the mouse or a finger,
+      a quick flick or a drag past the half goes to the next slide (so does a sideways swipe on a trackpad), and it settles on a spring that starts with the speed
+      the hand had. Past the first or the last slide it gives a third of the way and comes back. A press on a strip, or the
+      focus entering a slide, brings that slide in. On every frame each picture is framed for where its slide is: full in
+      the middle, as a strip at the side (the measures are in pages/home-hero8.css part 9). With reduced motion the row
+      jumps instead of settling. */
+(function(){
+  'use strict';
+  var stage = document.querySelector('.h9-stage');
+  if (!stage || !stage.offsetWidth || !window.requestAnimationFrame) return;   /* not shown (?hero=ask, ?hero=vans) */
+  var track = stage.querySelector('.h9-track'), slides = [].slice.call(track.children), dots = [].slice.call(stage.querySelectorAll('.h9-dots i'));
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var n = slides.length, mid = (n - 1) / 2, cur = 0, pitch = 1, edge = 0, x = 0, v = 0, to = 0, raf = 0, last = 0;
+  var K = 260, C = 30;   /* the spring: quick, and it does not swing past */
+  var pics = slides.map(function(s, k){ if (s.classList.contains('is-on')) cur = k; return {img: s.querySelector('.h9-pic img')}; });
+
+  /* where the row stands with slide i in the middle */
+  function rest(i){ return (mid - i) * pitch; }
+
+  function measure(){
+    var W = slides[0].offsetWidth, H = slides[0].offsetHeight, gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    var margin = Math.max(0, (stage.clientWidth - W) / 2), strip = Math.max(0, margin - gap);
+    pitch = W + gap; edge = margin / pitch;   /* edge: how far a slide is from the middle when its outer side reaches the window's */
+    slides.forEach(function(s, k){
+      var p = pics[k], im = p.img, at = getComputedStyle(im).objectPosition.split(' '), cs = getComputedStyle(s);
+      var a = (+im.getAttribute('width') / +im.getAttribute('height')) || 4 / 3;
+      var px = parseFloat(cs.getPropertyValue('--h9-px')), pk = parseFloat(cs.getPropertyValue('--h9-pk'));
+      if (isNaN(px)) px = .5;
+      if (isNaN(pk)) pk = 1;
+      var w0 = Math.max(W, H * a), h0 = w0 / a, w1 = Math.max(pk * H * a, strip), h1 = w1 / a;
+      p.x0 = -(w0 - W) * (parseFloat(at[0]) || 0) / 100; p.y0 = -(h0 - H) * (parseFloat(at[1]) || 0) / 100;   /* in the middle */
+      p.s1 = w1 / w0; p.y1 = -(h1 - H) / 2;                                                                    /* as a strip */
+      p.xl = W - strip - (w1 - strip) * px;   /* as the strip on the left its seen part is its right end */
+      p.xr = -(w1 - strip) * px;              /* on the right, its left end */
+      im.style.width = w0.toFixed(2) + 'px'; im.style.height = h0.toFixed(2) + 'px';
+    });
+    stage.classList.add('h9-live');
+    stage.classList.toggle('h9-thin', strip < 56);   /* no strip wide enough to say there is more: the three marks say it */
+  }
+  function frame(){
+    track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+    for (var k = 0; k < n; k++){
+      var p = pics[k], d = k - mid + x / pitch, t = edge < 1 ? Math.min(1, Math.max(0, (Math.abs(d) - edge) / (1 - edge))) : 0;
+      var x1 = d < 0 ? p.xl : p.xr;
+      p.img.style.transform = 'translate3d(' + (p.x0 + (x1 - p.x0) * t).toFixed(2) + 'px,' + (p.y0 + (p.y1 - p.y0) * t).toFixed(2) + 'px,0) scale(' + (1 + (p.s1 - 1) * t).toFixed(4) + ')';
+    }
+  }
+  function step(now){
+    var dt = Math.min(.032, (now - last) / 1000); last = now;
+    v += (-K * (x - to) - C * v) * dt; x += v * dt;
+    if (Math.abs(x - to) < .3 && Math.abs(v) < 8){ x = to; v = 0; raf = 0; } else raf = requestAnimationFrame(step);
+    frame();
+  }
+  function go(i, speed){
+    i = Math.max(0, Math.min(n - 1, i));
+    if (i !== cur){
+      cur = i;
+      slides.forEach(function(s, k){ s.classList.toggle('is-on', k === cur); });
+      dots.forEach(function(d, k){ d.classList.toggle('is-on', k === cur); });
+    }
+    to = rest(cur);
+    if (still.matches){ if (raf){ cancelAnimationFrame(raf); raf = 0; } x = to; v = 0; frame(); return; }
+    v = speed || 0;
+    if (!raf){ last = performance.now(); raf = requestAnimationFrame(step); }
+  }
+  function lay(){ measure(); if (raf){ cancelAnimationFrame(raf); raf = 0; } x = to = rest(cur); v = 0; frame(); }
+
+  /* the hand */
+  var drag = null, moved = false;
+  stage.addEventListener('pointerdown', function(e){
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    drag = {id: e.pointerId, x: e.clientX, y: e.clientY, at: 0, on: false, pts: []}; moved = false;
+  });
+  stage.addEventListener('pointermove', function(e){
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.x;
+    if (!drag.on){
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - drag.y)) return;   /* not yet, or the page is being moved up or down */
+      drag.on = moved = true; drag.x = e.clientX; drag.at = x; dx = 0;                /* the row is taken where it is, even on its way */
+      if (raf){ cancelAnimationFrame(raf); raf = 0; }
+      try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+      stage.classList.add('h9-drag');
+    }
+    var nx = drag.at + dx, hi = rest(0), lo = rest(n - 1);
+    if (nx > hi) nx = hi + (nx - hi) * .3; else if (nx < lo) nx = lo + (nx - lo) * .3;
+    x = nx; drag.pts.push([e.timeStamp, e.clientX]); if (drag.pts.length > 5) drag.pts.shift();
+    frame();
+  });
+  function drop(e){
+    if (!drag || e.pointerId !== drag.id) return;
+    var d = drag; drag = null;
+    if (!d.on) return;
+    stage.classList.remove('h9-drag');
+    var a = d.pts[0], b = d.pts[d.pts.length - 1], speed = 0;
+    if (a && b[0] > a[0] && e.timeStamp - b[0] < 90) speed = Math.max(-3000, Math.min(3000, (b[1] - a[1]) / (b[0] - a[0]) * 1000));   /* px a second; none if the hand rested first */
+    var i = Math.round(mid - x / pitch);
+    if (i === cur && Math.abs(speed) > 350) i = cur + (speed < 0 ? 1 : -1);   /* a flick */
+    go(i, speed);
+  }
+  stage.addEventListener('pointerup', drop);
+  stage.addEventListener('pointercancel', drop);
+  /* after a drag the press that ends it opens nothing; a press on a strip brings its slide in */
+  stage.addEventListener('click', function(e){
+    if (moved){ moved = false; e.preventDefault(); e.stopPropagation(); return; }
+    var s = e.target.closest ? e.target.closest('.h9-shot') : null, k = slides.indexOf(s);
+    if (k >= 0 && k !== cur){ e.preventDefault(); go(k); }
+  }, true);
+  stage.addEventListener('focusin', function(e){
+    var s = e.target.closest ? e.target.closest('.h9-shot') : null, k = slides.indexOf(s);
+    if (k >= 0 && k !== cur) go(k);
+  });
+  stage.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight') go(cur + 1); else if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+  /* two fingers sideways on a trackpad (or a wheel that turns sideways): the row follows them, and past a sixth of a slide
+     it goes on to the next one. A trackpad keeps sending the swipe's tail after the fingers have left; until that has died
+     down nothing more happens, unless the movement grows again, which is a new swipe */
+  var roll = 0, quiet = 0, held = false, since = 0, was = 0;
+  stage.addEventListener('wheel', function(e){
+    var dx = e.deltaX * (e.deltaMode === 1 ? 16 : 1), ax = Math.abs(dx);
+    if (ax <= Math.abs(e.deltaY) || drag) return;   /* the page is being moved up or down */
+    e.preventDefault();                             /* and the browser does not take it for "back" */
+    clearTimeout(quiet);
+    quiet = setTimeout(function(){ held = false; was = 0; if (roll){ roll = 0; go(cur); } }, 140);
+    if (held){
+      if (ax > was + 6 && e.timeStamp - since > 260) held = false; else { was = ax; return; }
+    }
+    was = ax;
+    if ((cur === 0 && roll - dx > 0) || (cur === n - 1 && roll - dx < 0)) dx *= .3;   /* past an end it gives a third */
+    roll -= dx;
+    if (Math.abs(roll) > pitch / 6 && cur - (roll > 0 ? 1 : -1) >= 0 && cur - (roll > 0 ? 1 : -1) < n){
+      var next = cur - (roll > 0 ? 1 : -1);
+      roll = 0; held = true; since = e.timeStamp; go(next, -dx * 30);
+      return;
+    }
+    if (raf){ cancelAnimationFrame(raf); raf = 0; }
+    x = rest(cur) + roll; v = 0; frame();
+  }, {passive: false});
+  lay();
+  window.addEventListener('resize', lay);
+  window.addEventListener('load', lay);
+})();
 (function(){
   'use strict';
   var root = document.querySelector('[data-h8]');

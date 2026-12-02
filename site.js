@@ -11,7 +11,7 @@
 (function(){
   /* the draft switches: ?scheme=blue|mix, ?grain=on (first light with its grain; without is the default), ?browse=tilt (Browse turned in space).
      Each sets data-<name> on <html> and stays on every link inside the site */
-  var ALLOWED = {scheme:['blue','mix'], grain:['on'], browse:['tilt'], impact:['four'], posts:['3'], found:['pieces','story'], corners:['round'], claim:['control'], chs:['lit','tiles'], pillars:['cards'], hero:['vans','ask'], loop:['on'], vis:['plain','glow','none','dots','tint','blue','ink','cells'], tone:['light','glow','fields','blue','print','rise','rays','day','beam','photo'], rails:['off'], frame:['plain'], photo:['one'], real:['scatter'], band:['sky','photo','blue']}, q = new URLSearchParams(location.search), on = {}, any = false;
+  var ALLOWED = {scheme:['blue','mix'], grain:['on'], browse:['tilt'], impact:['four'], posts:['3'], found:['pieces','story'], corners:['round'], claim:['control'], chs:['lit','tiles'], pillars:['cards'], hero:['vans','ask','phone'], loop:['on'], vis:['plain','glow','none','dots','tint','blue','ink','cells'], tone:['light','glow','fields','blue','print','rise','rays','day','beam','photo'], rails:['off'], frame:['plain'], photo:['one'], real:['scatter'], band:['sky','photo','blue']}, q = new URLSearchParams(location.search), on = {}, any = false;
   Object.keys(ALLOWED).forEach(function(k){ var v = q.get(k); if (ALLOWED[k].indexOf(v) < 0) return; on[k] = v; any = true; document.documentElement.setAttribute('data-' + k, v); });
   if (!any) return;
   /* ?scheme=mix: a draft with a different first light in every panel; its rules live in their own file, beside this one */
@@ -81,10 +81,27 @@
   if (!trigger || !panel) return;
   var item = trigger.parentNode, open = false, how = '', timer = 0;
   function links(){ return [].slice.call(panel.querySelectorAll('a')); }
+  /* the lit row and the picture beside the list go together: the row under the pointer or the focus, and when the panel
+     opens the row of the page one is on (else the first). --nav-i moves the light (site.css part 4) */
+  var rows = links(), pics = [].slice.call(panel.querySelectorAll('.nav-pics i')), home = 0;
+  rows.forEach(function(a, i){ if (a.hasAttribute('aria-current')) home = i; });
+  function pick(i){
+    if (i < 0) return;
+    panel.style.setProperty('--nav-i', i);
+    pics.forEach(function(p, k){ p.classList.toggle('is-on', k === i); });
+  }
+  function row(e){ var a = e.target.closest ? e.target.closest('a') : null; if (a) pick(rows.indexOf(a)); }
+  panel.style.setProperty('--nav-n', rows.length);
+  nav.classList.add('nav-live'); pick(home);
+  panel.addEventListener('pointerover', row); panel.addEventListener('focusin', row);
+  /* the pictures are fetched after the page itself, on the desktop layout only; at the latest when the panel is asked for */
+  function fetchPics(){ if (wide.matches) nav.classList.add('pics-on'); }
+  if (document.readyState === 'complete') fetchPics(); else window.addEventListener('load', fetchPics);
   function setPanel(on, by){
     clearTimeout(timer);
     if (on === open) { if (on && by !== 'hover') how = by; return; }
     open = on; how = on ? by : '';
+    if (on) { fetchPics(); pick(home); panel.offsetWidth; }   /* it opens on its first row, set before the panel can move */
     nav.classList.toggle('panel-now', by === 'key');
     nav.classList.toggle('panel-open', on);
     trigger.setAttribute('aria-expanded', on ? 'true' : 'false');
@@ -127,11 +144,15 @@
   function setMenu(on){
     if (on === menu) return;
     menu = on;
+    if (on) nav.classList.add('pics-on');   /* the rows' small pictures */
     nav.classList.toggle('menu-open', on); root.classList.toggle('nav-lock', on);
     if (toggle) { toggle.setAttribute('aria-expanded', on ? 'true' : 'false'); toggle.setAttribute('aria-label', on ? 'Close the menu' : 'Open the menu'); }
     [].forEach.call(document.querySelectorAll('main, footer'), function(el){ el.inert = on; });
   }
-  if (toggle) toggle.addEventListener('click', function(){ setMenu(!menu); });
+  if (toggle){
+    toggle.addEventListener('pointerdown', function(){ nav.classList.add('pics-on'); });   /* fetched a moment before the menu shows */
+    toggle.addEventListener('click', function(){ setMenu(!menu); });
+  }
   nav.addEventListener('click', function(e){ if (menu && e.target.closest('a[href]')) setMenu(false); });
 
   document.addEventListener('keydown', function(e){
