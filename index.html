@@ -111,7 +111,7 @@
     },
     {
      "@type": "Question",
-     "name": "Do our technicians have to learn a new app?",
+     "name": "Do our technicians have to learn a new tool?",
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "No. They save Kenner as a contact and use WhatsApp, iMessage, Teams or a normal phone call, so it works on the phone they already have. A voice note after the job is enough for the report."
@@ -211,6 +211,30 @@ html[data-impact="four"] .panel.imp-six{display:none}
 html[data-impact="four"] .panel.imp-four{display:grid}
 @media (min-width:761px){.stats .imp-six .stat{border-top:0;padding-top:0}.stats .panel.imp-six{gap:56px 0}}
 @media (min-width:981px){.g4.g3{grid-template-columns:repeat(3,minmax(0,320px));justify-content:space-between}.stats .imp-six .stat{padding-right:0}}
+.stat b button{display:block;width:100%;margin:0;padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;color:inherit;text-align:left;-webkit-appearance:none;appearance:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (min-width:761px){
+.stats.is-fold .panel.imp-six{gap:20px 0}
+.is-fold .stat b{transition:opacity .25s ease}
+.is-fold .stat p{opacity:0;transform:translateY(6px);transition:opacity .25s ease,transform .4s var(--ease)}
+}
+@media (min-width:761px) and (hover:hover){
+.is-fold .stat b button{cursor:default}
+.is-fold .stat:hover p,.is-fold .stat:has(button:focus-visible) p{opacity:1;transform:none}
+.is-fold .panel:hover .stat:not(:hover) b{opacity:.45}
+}
+@media (min-width:761px) and (hover:none){.is-fold .stat.is-open p{opacity:1;transform:none}}
+@media (max-width:760px){
+.stats.is-fold .g4 .stat{padding:0;gap:0}
+.is-fold .stat b button{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 0}
+.is-fold .stat b button::after{content:"";flex:none;width:13px;height:13px;background:linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat;opacity:.7;transition:transform .3s var(--ease)}
+.is-fold .stat.is-open b button::after{transform:rotate(45deg)}
+.is-fold .stat-d{display:grid;grid-template-rows:0fr;overflow:hidden;visibility:hidden;transition:grid-template-rows .35s var(--ease),visibility 0s .35s}
+.is-fold .stat.is-open .stat-d{grid-template-rows:1fr;visibility:visible;transition-delay:0s}
+.is-fold .stat-d p{min-height:0;opacity:0;transition:opacity .25s ease}
+.is-fold .stat-d p::after{content:"";display:block;height:18px}
+.is-fold .stat.is-open .stat-d p{opacity:1}
+}
+@media (prefers-reduced-motion:reduce){.is-fold .stat p,.is-fold .stat-d,.is-fold .stat b button::after{transition-duration:.01s;transform:none}}
 
 #start{background:var(--ground)}
 .start{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(36px,5vw,80px);align-items:start;margin-top:clamp(40px,5vw,64px)}
@@ -637,6 +661,7 @@ html[data-impact="four"] .panel.imp-four{display:grid}
   <section class="sec" id="pillars">
     <div class="wrap">
       <h2 class="h2 center home-p-title">One system for the field and the office</h2>
+      <div class="home-p-run" id="home-p-run" data-pin="(max-width:860.98px) and (min-height:520px)">
       <div class="home-p" id="home-p">
         <div class="home-p-item is-on">
           <div class="home-p-vis p-light" role="img" aria-label="Kenner at work in the connected systems, one after another: reading the manual in SharePoint, filing the service report in ServiceTitan, booking the parts used in SAP, drafting a quote in HubSpot">
@@ -741,6 +766,7 @@ html[data-impact="four"] .panel.imp-four{display:grid}
             <a class="home-p-go" href="technicians.html">Technicians<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           </div>
         </div>
+      </div>
       </div>
     </div>
   </section>
@@ -977,8 +1003,8 @@ html[data-impact="four"] .panel.imp-four{display:grid}
       <div class="f6-trio">
         <div class="f6-pill f6-left">
           <h3>Adoption</h3>
-          <p>Technicians don't open a new app. They call or text Kenner, because it helps on the job and does their admin.</p>
-          <p class="f6-alt">No new app and no training day. Technicians call or text Kenner, because it helps on the job and does their admin.</p>
+          <p>Technicians call or text Kenner, because it helps on the job and does their admin.</p>
+          <p class="f6-alt">No training day. Technicians call or text Kenner, because it helps on the job and does their admin.</p>
         </div>
 
         <div class="f6-loop p-light" role="img" aria-label="A loop around Kenner. Technicians call, text and send photos. Those become job records. The office's agents and insights run on the records. Technicians get better answers on the next job, so they keep calling.">
@@ -1054,7 +1080,7 @@ html[data-impact="four"] .panel.imp-four{display:grid}
     <div class="wrap start">
       <div>
         <ol class="steps">
-          <li><small>In the first week</small><div><b>Connected and in their contacts</b><p>We connect to your FSM, CRM, ERP, KMS and sensors. Five to ten technicians save Kenner as a contact. No app, no training day.</p></div></li>
+          <li><small>In the first week</small><div><b>Connected and in their contacts</b><p>We connect to your FSM, CRM, ERP, KMS and sensors. Five to ten technicians save Kenner as a contact. No training day.</p></div></li>
           <li><small>For two weeks</small><div><b>Kenner works real jobs</b><p>A brief before the job, answers on it and the report after.</p></div></li>
           <li><small>At the end</small><div><b>Real KPI improvements</b><p>What changed, in your own numbers. You decide on the rollout from there.</p></div></li>
         </ol>
@@ -1092,7 +1118,7 @@ html[data-impact="four"] .panel.imp-four{display:grid}
           <p>Anything that costs money or speaks for your company waits for a yes: part orders, quotes, claims and customer messages are drafted first and go out only once someone approves. You decide who gives that yes, and what may run without one. Every action shows with its sources.</p>
         </details>
         <details class="q">
-          <summary>Do our technicians have to learn a new app?<i aria-hidden="true"></i></summary>
+          <summary>Do our technicians have to learn a new tool?<i aria-hidden="true"></i></summary>
           <p>No. They save Kenner as a contact and use WhatsApp, iMessage, Teams or a normal phone call, so it works on the phone they already have. A voice note after the job is enough for the report.</p>
         </details>
         <details class="q">

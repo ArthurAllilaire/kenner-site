@@ -3,7 +3,8 @@
       with a different first light in every panel (scheme-mix.css).
    1. The bar: clear over the page's first section, a light glass bar once the page moves, plain white past that section.
    2. The Platform panel: opens on hover and on click, works from the keyboard, closes on Escape and on a click outside.
-   3. Phones: one button opens the same links as a full-screen menu. */
+   3. Phones: one button opens the same links as a full-screen menu.
+   4. Pinned runs (at the end of this file): a list that stays in place while the page moves through its items. */
 /* 0. the second colour scheme, for looking at a draft: no switch on the pages. ?scheme=blue sets data-scheme on <html>, and
    every link that stays on the site gets the parameter too, so the whole site can be clicked through in that scheme.
    This file is deferred, so it runs when the page is parsed: as a rule before the first paint, but that is not promised. */
@@ -141,4 +142,74 @@
   /* crossing between the phone and the desktop layout closes whatever was open */
   var reset = function(){ setPanel(false, 'key'); setMenu(false); };
   if (wide.addEventListener) wide.addEventListener('change', reset); else wide.addListener(reset);
+})();
+
+/* 4. pinned runs. Markup: <div data-pin="MEDIA QUERY"> around one list (its first child); the list's children are the items.
+   While the query matches, the run gets is-pin: site.css (part 8, "pinned runs") makes it taller than the window by one step for
+   every item after the first and keeps the list in place under the nav. How far the list has come through the run says which
+   item is in turn; it gets is-on and the event pin-on. The run is told: --pin-n the number of items, --pin-i the one in turn,
+   --pin-nav the nav's lower edge. Optional:
+     data-pin-words="A|B"   two selectors inside an item, its first and its last piece of text: the run gets --pin-y and --pin-h,
+                            where the words of the item in turn begin and how high they are (for the fine line beside them)
+     data-pin-fit="SEL"     an element at the end of each item that may be too high for the room left: the item gets --pin-s,
+                            the scale that makes it fit, never under .82
+   A link reached with the keyboard in an item that is not in turn moves the page to that item's step.
+   Used by the home page's pillars, the Technicians page's day and the Workplace page's foundation tiles, all on phones. */
+(function(){
+  if (!window.matchMedia || !window.requestAnimationFrame) return;
+  var nav = document.querySelector('.nav');
+  [].forEach.call(document.querySelectorAll('[data-pin]'), function(run){
+    var list = run.firstElementChild;
+    if (!list) return;
+    var items = [].slice.call(list.children), n = items.length, on = -1, pinned = false, tick = 0, spans = [];
+    var when = matchMedia(run.getAttribute('data-pin')), words = (run.getAttribute('data-pin-words') || '').split('|'), fit = run.getAttribute('data-pin-fit');
+    function rail(){
+      var sp = spans[on];
+      if (sp){ run.style.setProperty('--pin-y', sp[0] + 'px'); run.style.setProperty('--pin-h', sp[1] + 'px'); }
+    }
+    function show(i){
+      if (i === on) return;
+      on = i;
+      run.style.setProperty('--pin-i', i);
+      items.forEach(function(it, k){ it.classList.toggle('is-on', k === i); });
+      rail();
+      if (typeof CustomEvent === 'function') items[i].dispatchEvent(new CustomEvent('pin-on'));
+    }
+    function measure(){
+      run.style.setProperty('--pin-nav', (nav ? Math.round(nav.getBoundingClientRect().bottom) : 60) + 'px');
+      var box = list.getBoundingClientRect();
+      items.forEach(function(it, k){
+        var f = fit && it.querySelector(fit);
+        if (f && f.offsetHeight) it.style.setProperty('--pin-s', Math.max(.82, Math.min(1, (box.bottom - f.getBoundingClientRect().top) / f.offsetHeight)).toFixed(3));
+        var a = words.length === 2 && it.querySelector(words[0]), b = a && it.querySelector(words[1]);
+        if (b){ var y = a.getBoundingClientRect().top; spans[k] = [Math.round(y - box.top), Math.round(b.getBoundingClientRect().bottom - y)]; }
+      });
+      rail();
+    }
+    function range(){ return run.offsetHeight - list.offsetHeight; }
+    function read(){
+      tick = 0;
+      if (!pinned) return;
+      var r = range(), p = r > 0 ? Math.min(1, Math.max(0, (list.getBoundingClientRect().top - run.getBoundingClientRect().top) / r)) : 0;
+      show(Math.min(n - 1, Math.floor(p * n)));
+    }
+    function later(){ if (pinned && !tick) tick = requestAnimationFrame(read); }
+    function mode(){
+      pinned = when.matches; on = -1;
+      run.style.setProperty('--pin-n', n);
+      run.classList.toggle('is-pin', pinned);
+      if (pinned){ measure(); read(); }
+    }
+    window.addEventListener('scroll', later, {passive: true});
+    window.addEventListener('resize', function(){ if (pinned){ measure(); later(); } });
+    window.addEventListener('load', function(){ if (pinned) measure(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if (pinned) measure(); });
+    list.addEventListener('focusin', function(e){
+      if (!pinned) return;
+      for (var i = 0; i < n; i++) if (items[i].contains(e.target)) break;
+      if (i < n && i !== on) window.scrollTo(0, run.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(list).top) || 0) + range() * (i + .5) / n);
+    });
+    if (when.addEventListener) when.addEventListener('change', mode); else when.addListener(mode);
+    mode();
+  });
 })();
