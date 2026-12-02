@@ -4,7 +4,7 @@
    On scroll (a window at least 900px wide and 680px high, or a narrower one at least 560px high such as a phone; motion allowed): the section gets .is-pin, its inside stays under the
      nav, and how far the page has moved through it says which state shows. Coming to state 1 or 2 for the first time types
      its text; after that it stands. In state 3 the steps arrive one after the other as the page moves on, and the view moves
-     along the canvas so that the newest step is in the middle of the window. A press on the
+     along the canvas at an even pace, each step passing through the middle of the window. A press on the
      stepper moves the page to that state. Nothing starts before half of the stage has been in view.
    By itself (a lower window, motion allowed): the first time half of the stage is in view it plays 1, 2, 3 once and stays
      on 3; the canvas can be moved sideways. A press on the stepper goes to that state and plays on from there.
@@ -48,11 +48,24 @@
     mk.classList.toggle('in', k >= 0);
     mk.style.setProperty('--mx', (on.offsetLeft + 16) + 'px'); mk.style.setProperty('--my', (on.offsetTop - 16) + 'px');
   }
-  /* where the view is on the canvas, q from 0 to 1: its middle on the step in turn, easing from one to the next */
-  function pan(q){
+  /* where the view is on the canvas, q from 0 to 1: its middle goes from step to step at an even pace (until 2026-12-02 it eased in and
+     out at every step, under a transition that started again with every scroll event: on a phone that stopped and started,
+     Lennart: "really jittery"). The canvas follows the place the page asks for a little behind, frame by frame, and is moved
+     directly, without a variable its six steps would have to be styled again for. now: put it there at once */
+  var camX = 0, camTo = 0, camT = 0, camRaf = 0;
+  function camSet(){ canvas.style.transform = 'translate3d(' + camX.toFixed(1) + 'px,0,0)'; }
+  function camStep(t){
+    var dt = Math.min(64, Math.max(0, t - camT)); camT = t;
+    camX += (camTo - camX) * (1 - Math.exp(-dt / 85));
+    if (Math.abs(camTo - camX) < .4){ camX = camTo; camRaf = 0; } else camRaf = requestAnimationFrame(camStep);
+    camSet();
+  }
+  function pan(q, now){
     var i = 1; while (i < CAM.length - 1 && q > CAM[i][0]) i++;
-    var a = CAM[i - 1], b = CAM[i], u = Math.min(1, Math.max(0, (q - a[0]) / (b[0] - a[0]))); u = u * u * (3 - 2 * u);
-    canvas.style.setProperty('--wp-x', (view.clientWidth / 2 - (a[1] + (b[1] - a[1]) * u)).toFixed(1) + 'px');
+    var a = CAM[i - 1], b = CAM[i], u = Math.min(1, Math.max(0, (q - a[0]) / (b[0] - a[0])));
+    camTo = view.clientWidth / 2 - (a[1] + (b[1] - a[1]) * u);
+    if (now){ camX = camTo; camSet(); }
+    else if (!camRaf){ camT = performance.now(); camRaf = requestAnimationFrame(camStep); }
   }
   function mark(n){
     cur = n;
@@ -98,7 +111,7 @@
   function mode(){
     pin = roomy.matches && !still.matches;
     sec.classList.toggle('is-pin', pin);
-    if (pin){ sec.style.setProperty('--wp-top', top() + 'px'); pan(0); } else canvas.style.removeProperty('--wp-x');
+    if (pin){ sec.style.setProperty('--wp-top', top() + 'px'); pan(0, true); } else { if (camRaf){ cancelAnimationFrame(camRaf); camRaf = 0; } canvas.style.transform = ''; }
     if (!pin) go(3, false);
     else if (seen){ cur = 0; shown = -2; place(); }
     else { stop(); mark(1); show(say, PH, true); built(-1); }   /* waiting: the empty ask box */

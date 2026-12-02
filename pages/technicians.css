@@ -74,6 +74,8 @@
 
 .p-trio .tech-pv{display:block;min-height:0;aspect-ratio:352/380;padding:0;container-type:size}
 .tech-art{position:absolute;inset:0;font-size:min(4.5455cqw,4.2105cqh)}
+.tech-day-run{--pin-max:600px}
+html[data-tone="photo"] .is-pin .tech-trio :is(.p-label,h3,h3+p){margin-left:42px}
 .tech-win{position:absolute;left:1.75em;right:1.75em;display:flex;flex-direction:column;align-items:flex-start;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",var(--text);color:var(--ink)}
 .tech-who-h{align-self:center;display:flex;flex-direction:column;align-items:center;gap:.4em}
 .tech-who-h img{width:2.75em;height:2.75em;border-radius:50%}

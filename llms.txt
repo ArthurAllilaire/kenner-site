@@ -20,7 +20,7 @@ No. Kenner works with the FSM, ERP and CRM you already run. It reads from them b
 
 Anything that costs money or speaks for your company waits for a yes: part orders, quotes, claims and customer messages are drafted first and go out only once someone approves. You decide who gives that yes, and what may run without one. Every action shows with its sources.
 
-### Do our technicians have to learn a new app?
+### Do our technicians have to learn a new tool?
 
 No. They save Kenner as a contact and use WhatsApp, iMessage, Teams or a normal phone call, so it works on the phone they already have. A voice note after the job is enough for the report.
 

@@ -3,6 +3,9 @@
 .ip-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(12px,1.6vw,20px)}
 .ip-grid>.p-tile{grid-column:span 12;flex-direction:column;align-items:stretch}
 .ip-grid>.p-tile>.p-vis{flex:1 0 auto}
+.ip-run{--pin-max:660px;--pin-x:24px}
+.ip-run.is-pin .p-tile>.p-text{padding-left:44px}
+.ip-run.is-pin .p-tile>.p-vis{transform:scale(var(--pin-s,1));transform-origin:50% 0}
 @media (min-width:900px){
   .ip-grid>.ip-t1,.ip-grid>.ip-t5{grid-column:span 5}
   .ip-grid>.ip-t2,.ip-grid>.ip-t4{grid-column:span 7}

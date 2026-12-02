@@ -11,13 +11,18 @@
   /* run fn once, when at least `share` of el is in the window (or el fills most of the window, for a visual taller than it) */
   function once(el,share,fn){
     if(!el)return;
+    /* in a pinned run (site.js part 4) all tiles lie in one place: a tile's motion waits until that tile is the one in turn */
+    var tile=el.closest('.p-tile'),run=tile&&tile.closest('[data-pin]'),seen=false,done=false;
+    function fire(){if(done||!seen)return;if(run&&run.classList.contains('is-pin')&&!tile.classList.contains('is-on'))return;done=true;io.disconnect();fn();}
     var io=new IntersectionObserver(function(entries){
       for(var i=0;i<entries.length;i++){
         var e=entries[i],vh=window.innerHeight||1;
-        if(e.isIntersecting&&(e.intersectionRatio>=share||e.intersectionRect.height>=vh*.6)){io.disconnect();fn();return;}
+        seen=e.isIntersecting&&(e.intersectionRatio>=share||e.intersectionRect.height>=vh*.6);
       }
+      fire();
     },{threshold:[0,share/2,share,.99]});
     io.observe(el);
+    if(tile)tile.addEventListener('pin-on',fire);
   }
 
   /* panel 2: Kenner's rows arrive one after another (the delays are in the stylesheet) */

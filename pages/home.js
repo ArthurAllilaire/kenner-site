@@ -1,14 +1,14 @@
 /* home.js: the home page's own script below the hero (index.html). Loaded with defer. Styles: pages/home.css.
-   The four pillars: the text block that crosses the middle of the window is the one in view. It gets is-on, which puts it
-   at full strength and shows its visual in the card that stays in place; the others step back. On a phone the four are
-   stacked and the class changes nothing. Without this script every block stays at full strength (no is-live on the list). */
+   The four pillars. From 861px the text block that crosses the middle of the window is the one in view: it gets is-on, which
+   puts it at full strength and shows its visual in the card that stays in place; the others step back (is-live on the list).
+   Up to 860px the list is a pinned run (is-pin on the run, site.js part 4), which sets is-on itself; this block then does nothing.
+   On a very low window the four are stacked and the class changes nothing. Without the scripts every block stays at full strength. */
 (function(){
-  var list = document.getElementById('home-p');
-  if (!list || !('IntersectionObserver' in window)) return;
-  var items = [].slice.call(list.querySelectorAll('.home-p-item')), on = 0;
+  var list = document.getElementById('home-p'), run = document.getElementById('home-p-run');
+  if (!list || !run || !('IntersectionObserver' in window)) return;
+  var items = [].slice.call(list.querySelectorAll('.home-p-item'));
   function show(i){
-    if (i < 0 || i === on) return;
-    on = i;
+    if (i < 0 || run.classList.contains('is-pin')) return;
     items.forEach(function(it, k){ it.classList.toggle('is-on', k === i); });
   }
   list.classList.add('is-live');
@@ -57,9 +57,9 @@
 (function(){
   var st = document.getElementById('home-stack');
   if (!st || !('IntersectionObserver' in window) || !window.matchMedia || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  var cards = [].slice.call(st.children), item = st.closest('.home-p-item'), stacked = matchMedia('(max-width:860px)'), timer = 0;
+  var cards = [].slice.call(st.children), item = st.closest('.home-p-item'), run = st.closest('.home-p-run'), stacked = matchMedia('(max-width:860px)'), timer = 0;
   function step(){
-    if (document.hidden || !(stacked.matches || item.classList.contains('is-on'))) return;
+    if (document.hidden || !((stacked.matches && !run.classList.contains('is-pin')) || item.classList.contains('is-on'))) return;
     cards.forEach(function(c){ var d = +c.getAttribute('data-d') - 1; c.setAttribute('data-d', d < -3 ? 3 : d); });
   }
   new IntersectionObserver(function(es){
@@ -73,10 +73,10 @@
 (function(){
   var q = document.getElementById('home-queue');
   if (!q || !('IntersectionObserver' in window) || !window.matchMedia || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  var cards = [].slice.call(q.children), item = q.closest('.home-p-item'), stacked = matchMedia('(max-width:860px)'), timer = 0, busy = false;
+  var cards = [].slice.call(q.children), item = q.closest('.home-p-item'), run = q.closest('.home-p-run'), stacked = matchMedia('(max-width:860px)'), timer = 0, busy = false;
   function at(d){ return cards.filter(function(c){ return c.getAttribute('data-d') === d; })[0]; }
   function step(){
-    if (busy || document.hidden || !(stacked.matches || item.classList.contains('is-on'))) return;
+    if (busy || document.hidden || !((stacked.matches && !run.classList.contains('is-pin')) || item.classList.contains('is-on'))) return;
     var front = at('0'), second = at('1'), third = at('2'); if (!front || !second || !third) return;
     busy = true; front.classList.add('is-ok');
     setTimeout(function(){
@@ -88,6 +88,35 @@
     clearInterval(timer);
     if (es[es.length - 1].isIntersecting) timer = setInterval(step, 4200);
   }, {threshold: .4}).observe(q.parentNode);
+})();
+
+/* the outcomes (#impact): titles only, the text on demand (styles: the page's own, "the outcomes show their titles only"). Each title
+   becomes a button and its text goes into .stat-d; a click opens that outcome and closes the others, which is what a phone and a
+   touch screen use. With a mouse on a wide window the styles do it on hover. */
+(function(){
+  var box = document.getElementById('impact');
+  if (!box) return;
+  var stats = [].slice.call(box.querySelectorAll('.stat')), btns = [];
+  function open(which){
+    stats.forEach(function(s, k){
+      var on = s === which;
+      s.classList.toggle('is-open', on);
+      if (btns[k]) btns[k].setAttribute('aria-expanded', on ? 'true' : 'false');
+    });
+  }
+  stats.forEach(function(s, k){
+    var b = s.querySelector('b'), p = s.querySelector('p');
+    if (!b || !p) return;
+    var btn = document.createElement('button'), d = document.createElement('div');
+    btn.type = 'button';
+    while (b.firstChild) btn.appendChild(b.firstChild);
+    b.appendChild(btn);
+    d.className = 'stat-d'; s.insertBefore(d, p); d.appendChild(p);
+    p.id = 'imp-d' + k; btn.setAttribute('aria-controls', p.id); btn.setAttribute('aria-expanded', 'false');
+    btn.addEventListener('click', function(){ open(s.classList.contains('is-open') ? null : s); });
+    btns[k] = btn;
+  });
+  box.classList.add('is-fold');
 })();
 
 /* how Kenner works (#how): with motion allowed the drawing is built step by step (home.css part 6). The section is taller than the
