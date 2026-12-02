@@ -20,10 +20,10 @@
 .f6-orbit{transform-origin:260px 260px;animation:f6-orbit 16s infinite}
 .f6-off .f6-orbit{animation-play-state:paused}
 @keyframes f6-orbit{
-  0%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}
-  19%,25%{transform:rotate(90deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}
-  44%,50%{transform:rotate(180deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}
-  69%,75%{transform:rotate(270deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  0%{transform:rotate(0deg);animation-timing-function:var(--ease-io)}
+  19%,25%{transform:rotate(90deg);animation-timing-function:var(--ease-io)}
+  44%,50%{transform:rotate(180deg);animation-timing-function:var(--ease-io)}
+  69%,75%{transform:rotate(270deg);animation-timing-function:var(--ease-io)}
   94%,100%{transform:rotate(360deg)}
 }
 .f6-core{position:relative;z-index:2;flex:none;width:68px;height:68px;display:flex;align-items:center;justify-content:center}
@@ -92,7 +92,7 @@
   html[data-found="story"] .f6-pill p.f6-alt{display:block}
 }
 @media (min-width:641px) and (prefers-reduced-motion:no-preference){
-  html[data-found="pieces"] .f6-pc{animation:16s cubic-bezier(.4,0,.2,1) infinite both}
+  html[data-found="pieces"] .f6-pc{animation:16s var(--ease-io) infinite both}
   html[data-found="pieces"] .f6-st-t .f6-pc{animation-name:f6-lit-t}
   html[data-found="pieces"] .f6-st-r .f6-pc{animation-name:f6-lit-r}
   html[data-found="pieces"] .f6-st-b .f6-pc{animation-name:f6-lit-b}
@@ -105,7 +105,7 @@
 @keyframes f6-lit-l{0%,67%{opacity:.42;transform:scale(.97)}70%,92%{opacity:1;transform:scale(1)}95%,100%{opacity:.42;transform:scale(.97)}}
 
 @media (prefers-reduced-motion:no-preference){
-  html:not([data-found="pieces"]) .f6-st{animation:16s cubic-bezier(.4,0,.2,1) infinite both}
+  html:not([data-found="pieces"]) .f6-st{animation:16s var(--ease-io) infinite both}
   html:not([data-found="pieces"]) .f6-st-t{animation-name:f6-on-t}
   html:not([data-found="pieces"]) .f6-st-r{animation-name:f6-on-r}
   html:not([data-found="pieces"]) .f6-st-b{animation-name:f6-on-b}

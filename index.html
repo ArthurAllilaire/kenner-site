@@ -212,6 +212,7 @@ html[data-impact="four"] .panel.imp-four{display:grid}
 @media (min-width:761px){.stats .imp-six .stat{border-top:0;padding-top:0}.stats .panel.imp-six{gap:56px 0}}
 @media (min-width:981px){.g4.g3{grid-template-columns:repeat(3,minmax(0,320px));justify-content:space-between}.stats .imp-six .stat{padding-right:0}}
 .stat b button{display:block;width:100%;margin:0;padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;color:inherit;text-align:left;-webkit-appearance:none;appearance:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (min-width:761px){.stats .g4 .stat{align-items:center;padding-right:0;text-align:center}.stats .g4 .stat b button{text-align:center}}
 @media (min-width:761px){
 .stats.is-fold .panel.imp-six{gap:20px 0}
 .is-fold .stat b{transition:opacity .25s ease}
@@ -304,7 +305,7 @@ html[data-impact="four"] .panel.imp-four{display:grid}
 #showcase .dock button[aria-pressed="true"]::after{display:none}
 #showcase .dock{gap:20px}
 #showcase .dock button{width:34px;height:34px;border-radius:0;opacity:.45;transition:opacity .25s,transform .16s var(--ease)}
-#showcase .dock button:active{transform:scale(.95)}
+#showcase .dock button:active{transform:scale(.97)}
 @media (hover:hover) and (pointer:fine){#showcase .dock button:hover{opacity:.85}}
 #showcase .dock button[aria-pressed="true"]{opacity:1}
 #showcase .dock .lg{display:block;width:100%;height:100%;background:var(--c);-webkit-mask:var(--m) center/var(--s,contain) no-repeat;mask:var(--m) center/var(--s,contain) no-repeat}
@@ -351,7 +352,7 @@ html[data-impact="four"] .panel.imp-four{display:grid}
 #showcase .lap{box-shadow:none}
 }
 #showcase .snd{transition:transform .16s var(--ease)}
-#showcase .snd:active{transform:scale(.95)}
+#showcase .snd:active{transform:scale(.97)}
 #showcase .snd.cue{position:relative;isolation:isolate;animation:kn-bump 1.6s var(--ease) 3}
 #showcase .snd.cue::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--cue);pointer-events:none;opacity:0;animation:kn-halo 1.6s var(--ease) 3}
 #showcase .wa-in .snd{--k:2.2}
@@ -411,29 +412,29 @@ html[data-impact="four"] .panel.imp-four{display:grid}
 
 .pk{display:block;position:absolute;z-index:30;overflow:hidden;background:#fff;color:#000;font:400 16px/1.3 var(--font-app);transition:opacity .4s ease,visibility 0s}
 .pk.off{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
-.pk-s{position:absolute;padding:0 16px;transition:opacity .26s ease,transform .42s cubic-bezier(.23,1,.32,1),visibility 0s}
+.pk-s{position:absolute;padding:0 16px;transition:opacity .26s ease,transform .42s var(--ease),visibility 0s}
 .pk[data-step="agent"] .pk-app{opacity:0;transform:translateX(28px);visibility:hidden;transition:opacity .2s ease,transform .3s ease,visibility 0s .3s}
 .pk[data-step="app"] .pk-agent{opacity:0;transform:translateX(-28px);visibility:hidden;transition:opacity .2s ease,transform .3s ease,visibility 0s .3s}
 .pk h3{margin:0;font:600 23px/1.15 var(--font-app);letter-spacing:-.025em;text-align:center}
 .pk-mk{display:block;width:38px;height:38px;margin:34px auto 12px}
 .pk-agent h3{margin-bottom:22px}
 .pk-list{display:grid;gap:8px}
-.pk-row{appearance:none;display:flex;align-items:center;justify-content:space-between;width:100%;height:50px;padding:0 14px 0 16px;border:0;border-radius:14px;background:#0A0B1E;color:#fff;font:500 16px/1 var(--font-app);letter-spacing:-.01em;text-align:left;cursor:pointer;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .2s ease}
-.pk-row svg{width:16px;height:16px;opacity:.7;transition:transform .2s cubic-bezier(.23,1,.32,1)}
+.pk-row{appearance:none;display:flex;align-items:center;justify-content:space-between;width:100%;height:50px;padding:0 14px 0 16px;border:0;border-radius:14px;background:#0A0B1E;color:#fff;font:500 16px/1 var(--font-app);letter-spacing:-.01em;text-align:left;cursor:pointer;transition:transform .16s var(--ease),background-color .2s ease}
+.pk-row svg{width:16px;height:16px;opacity:.7;transition:transform .2s var(--ease)}
 .pk-row:active,.pk-apps button:active{transform:scale(.97)}
 .pk-row.off{background:#F1F2F5;color:#A4A7B4;cursor:default}
 .pk-row:focus-visible,.pk-apps button:focus-visible,.pk-back:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.pk.seen .pk-row:not(.off){animation:pk-ring 1.8s cubic-bezier(.23,1,.32,1) .5s 3}
+.pk.seen .pk-row:not(.off){animation:pk-ring 1.8s var(--ease) .5s 3}
 @keyframes pk-ring{0%{box-shadow:0 0 0 0 rgba(10,11,30,.34)}70%,100%{box-shadow:0 0 0 10px rgba(10,11,30,0)}}
 .pk-back{appearance:none;position:absolute;left:12px;top:6px;display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:#F1F2F5;color:#000;cursor:pointer}
 .pk-back svg{width:16px;height:16px}
 .pk-app h3{margin:84px 0 30px}
 .pk-apps{display:grid;grid-template-columns:repeat(2,84px);justify-content:center;gap:24px}
-.pk-apps button{appearance:none;display:grid;place-items:center;width:84px;height:84px;padding:0;border:0;border-radius:21px;background:var(--c);cursor:pointer;box-shadow:0 6px 16px rgba(10,11,30,.12);transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.pk-apps button{appearance:none;display:grid;place-items:center;width:84px;height:84px;padding:0;border:0;border-radius:21px;background:var(--c);cursor:pointer;box-shadow:0 6px 16px rgba(10,11,30,.12);transition:transform .16s var(--ease)}
 .pk-apps span{display:block;width:100%;height:100%;background:#fff;-webkit-mask:var(--m) center/var(--s,64%) no-repeat;mask:var(--m) center/var(--s,64%) no-repeat}
 .pk-apps .kw{background:#fff;box-shadow:0 6px 16px rgba(10,11,30,.12),inset 0 0 0 1px rgba(10,11,30,.1)}
 .pk-apps .kw img{width:56%;height:56%}
-.pk.seen[data-step="app"] .pk-apps button{animation:pk-ring 1.8s cubic-bezier(.23,1,.32,1) .45s 2}
+.pk.seen[data-step="app"] .pk-apps button{animation:pk-ring 1.8s var(--ease) .45s 2}
 @media (hover:hover) and (pointer:fine){
   .pk-row:not(.off):hover{background:#262A45}
   .pk-row:not(.off):hover svg{transform:translateX(3px)}
@@ -445,8 +446,8 @@ html[data-impact="four"] .panel.imp-four{display:grid}
   .pk{inset:7px;border-radius:calc(var(--pr) - 7px)}
   .pk::before{content:"";position:absolute;top:10px;left:50%;width:min(84px,27%);height:24px;transform:translateX(-50%);border-radius:14px;background:radial-gradient(circle at calc(100% - 11px) 50%,#1E2748 0 2.5px,#0B0E1C 3px 4.5px,#000 5px);z-index:20}
   .pk-s{inset:40px 0 0}
-  #showcase.pk-live .hold{transition:transform .9s cubic-bezier(.77,0,.175,1)}    
-  #showcase .lap{transition:opacity .5s ease .34s,transform .8s cubic-bezier(.23,1,.32,1) .26s}
+  #showcase.pk-live .hold{transition:transform .9s var(--ease-io)}    
+  #showcase .lap{transition:opacity .5s ease .34s,transform .8s var(--ease) .26s}
   #showcase.pick .hold{transform:translateX(var(--pk-dx,0px))}
   #showcase.pick .lap{opacity:0;transform:translateX(64px);visibility:hidden;transition:opacity .22s ease,transform .5s ease,visibility 0s .5s}
 }
@@ -464,8 +465,8 @@ html[data-impact="four"] .panel.imp-four{display:grid}
   .pk-row{height:46px}
   .pk-app h3{margin-top:0}
   .pk-back{left:14px;top:14px}
-  #showcase .phone .scr{transition:opacity .4s ease .08s,transform .6s cubic-bezier(.23,1,.32,1) .08s}
-  #showcase .lap{transition:opacity .4s ease .2s,transform .6s cubic-bezier(.23,1,.32,1) .2s}
+  #showcase .phone .scr{transition:opacity .4s ease .08s,transform .6s var(--ease) .08s}
+  #showcase .lap{transition:opacity .4s ease .2s,transform .6s var(--ease) .2s}
   #showcase.pick .phone .scr,#showcase.pick .lap{opacity:0;transform:translateY(16px);transition:opacity .2s ease,transform .3s ease}
   #showcase.pick .lap{visibility:hidden;transition:opacity .2s ease,transform .3s ease,visibility 0s .3s}
 }
@@ -491,17 +492,11 @@ html[data-impact="four"] .panel.imp-four{display:grid}
         <button class="nav-trigger" type="button" aria-expanded="false" aria-controls="nav-panel">Platform<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.75 5 6.75l3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="nav-panel" id="nav-panel">
           <div class="nav-group">
-            <p>For technicians</p>
             <a href="technicians.html"><b>Technicians</b><span>A personal assistant they call or text.</span></a>
-          </div>
-          <div class="nav-group">
-            <p>For the office</p>
             <a href="workplace.html"><b>Workplace</b><span>Your data foundation, and the work that runs on it.</span></a>
-          </div>
-          <div class="nav-group">
-            <p>Connect</p>
             <a href="integrations.html"><b>Integrations</b><span>Your FSM, CRM, ERP and supplier portals.</span></a>
           </div>
+          <div class="nav-pics" aria-hidden="true"><i></i><i></i><i></i></div>
         </div>
       </div>
       <a class="nav-link" href="security.html">Security</a>
@@ -518,22 +513,41 @@ html[data-impact="four"] .panel.imp-four{display:grid}
       <h1 class="h8-h1"><span>The AI operating system</span> <span>for field service</span></h1>
       <p class="h8-sub">A personal assistant for every technician. A team of agents for the office.</p>
       <div class="h8-acts">
-        <a class="btn btn-ink" href="https://calendar.app.google/fFpCL3WG3pJtqtC89" target="_blank" rel="noopener">Get a free demo</a>
+        <a class="btn btn-ink btn-go" href="https://calendar.app.google/fFpCL3WG3pJtqtC89" target="_blank" rel="noopener"><span>Get a free demo</span></a>
         <a class="btn h8-btn-line" href="technicians.html#showcase">See how it works</a>
       </div>
     </div>
-    <div class="h9-stage">
-      <div class="h9-side h9-side-l" aria-hidden="true"><img src="img/dawn/office.jpg" alt="" width="1800" height="1350" decoding="async"></div>
-      <div class="h9-shot">
-        <img src="img/dawn/cab.jpg" alt="Seen from the back of a van’s cab at first light: a technician’s hand on the wheel and the empty road ahead" width="1800" height="1350" fetchpriority="high" decoding="async">
-        <div class="h9-talk">
-          <p class="h9-me"><small>Technician, on a call</small>I’m at the site now and it’s throwing an F74 error. What does that mean again?</p>
-          <p class="h9-k"><small><img src="brand/mark-ultramarine.svg" alt="">Kenner</small>F74 means the boiler is reporting water pressure too low. It locks out the burner and stops heating.</p>
-          <p class="h9-row"><span class="h9-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>Photos from the last visit</span></p>
-          <a class="h9-play" href="technicians.html#listen"><span>Listen to the call</span><time>0:42</time><i aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5"/></svg></i></a>
+    <div class="h9-stage" role="group" aria-roledescription="carousel" aria-label="Three moments with Kenner">
+      <div class="h9-track">
+        <div class="h9-shot" role="group" aria-roledescription="slide" aria-label="In the office">
+          <div class="h9-pic"><img src="img/dawn/office.jpg" alt="A desk at a window at first light, a laptop and a mug on it" width="1800" height="1350" decoding="async" draggable="false"></div>
+          <div class="h9-talk">
+            <p class="h9-me"><small>In the office</small>When a job is closed, draft the invoice. Ask me before anything over $2,000 goes out.</p>
+            <p class="h9-k"><small><img src="brand/mark-ultramarine.svg" alt="">Kenner</small>Will do. I’ll check the contract and draft it from the report.</p>
+            <p class="h9-row"><span class="h9-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>Drafts for approval</span></p>
+            <a class="h9-play" href="workplace.html#say" draggable="false"><span>See the workflow</span><i aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5"/></svg></i></a>
+          </div>
+        </div>
+        <div class="h9-shot is-on" role="group" aria-roledescription="slide" aria-label="On a call">
+          <div class="h9-pic"><img src="img/dawn/cab.jpg" alt="Seen from the back of a van’s cab at first light: a technician’s hand on the wheel and the empty road ahead" width="1800" height="1350" fetchpriority="high" decoding="async" draggable="false"></div>
+          <div class="h9-talk">
+            <p class="h9-me"><small>Technician, on a call</small>I’m at the site now and it’s throwing an F74 error. What does that mean again?</p>
+            <p class="h9-k"><small><img src="brand/mark-ultramarine.svg" alt="">Kenner</small>F74 means the boiler is reporting water pressure too low. It locks out the burner and stops heating.</p>
+            <p class="h9-row"><span class="h9-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>Photos from the last visit</span></p>
+            <a class="h9-play" href="technicians.html#listen" draggable="false"><span>Listen to the call</span><time>0:42</time><i aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5"/></svg></i></a>
+          </div>
+        </div>
+        <div class="h9-shot" role="group" aria-roledescription="slide" aria-label="By text">
+          <div class="h9-pic"><img src="img/dawn/roof.jpg" alt="Rooftop units in a row at dusk, the last light on their sides" width="1800" height="1350" decoding="async" draggable="false"></div>
+          <div class="h9-talk">
+            <p class="h9-me"><small>Technician, by text</small>Why does the condensate switch trip?</p>
+            <p class="h9-k"><small><img src="brand/mark-ultramarine.svg" alt="">Kenner</small>Clear the drain line first.</p>
+            <p class="h9-row"><span class="h9-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>Held in 6 of 8 jobs</span></p>
+            <a class="h9-play" href="technicians.html#day" draggable="false"><span>See a day with Kenner</span><i aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5"/></svg></i></a>
+          </div>
         </div>
       </div>
-      <div class="h9-side h9-side-r" aria-hidden="true"><img src="img/dawn/roof.jpg" alt="" width="1800" height="1350" decoding="async"></div>
+      <div class="h9-dots" aria-hidden="true"><i></i><i class="is-on"></i><i></i></div>
     </div>
     <div class="h8-stage">
       <div class="h8-recs" aria-hidden="true">
@@ -655,6 +669,15 @@ html[data-impact="four"] .panel.imp-four{display:grid}
   <section class="home-line" id="statement">
     <div class="wrap">
       <p class="home-line-t" id="home-line">Field service on autopilot, for the teams that keep the world running.</p>
+    </div>
+  </section>
+
+  <section class="home-app" id="workplace-view">
+    <div class="wrap">
+      <div class="home-app-ph">
+        <p class="home-app-t"><img src="brand/lockup-white.svg" alt="kenner"></p>
+        <div class="home-app-win"><img src="img/home/app-home.webp" alt="Kenner’s workplace. At the left its side bar: Home, Work orders, Knowledge, Insights, Agents and Workflows, then the agents, workflows, chats and projects. In the middle the question “How can I help?” over a message box and three suggestions: Brief me on B-01 and last week’s visit. Show me both previous-visit photos. F.74 has returned. What should I check next?" width="2576" height="1440" loading="lazy" decoding="async"></div>
+      </div>
     </div>
   </section>
 
@@ -1091,7 +1114,7 @@ html[data-impact="four"] .panel.imp-four{display:grid}
           <figure><a href="https://www.linkedin.com/in/lennartwendt/" target="_blank" rel="noopener" aria-label="Lennart Wendt on LinkedIn"><img src="img/team/lennart.jpg" alt="" width="480" height="480" loading="lazy" decoding="async"></a><figcaption><b>Lennart Wendt</b><small>CEO</small><p>Worked alongside Bayer’s field technicians, then built and ran a production facility, faults, maintenance and shift work included.</p></figcaption></figure>
           <figure><a href="https://www.linkedin.com/in/arthur-allilaire/" target="_blank" rel="noopener" aria-label="Arthur Allilaire on LinkedIn"><img src="img/team/arthur.jpg" alt="" width="320" height="320" loading="lazy" decoding="async"></a><figcaption><b>Arthur Allilaire</b><small>CTO</small><p>Built integrations and data governance workflows on Palantir’s data platform, and agents at YC-backed startups.</p></figcaption></figure>
         </div>
-        <a class="btn btn-ink" href="https://calendar.app.google/fFpCL3WG3pJtqtC89" target="_blank" rel="noopener">Talk to the founders</a>
+        <a class="btn btn-ink btn-go" href="https://calendar.app.google/fFpCL3WG3pJtqtC89" target="_blank" rel="noopener"><span>Talk to the founders</span></a>
       </aside>
     </div>
   </section>
@@ -1139,7 +1162,7 @@ html[data-impact="four"] .panel.imp-four{display:grid}
   <section class="wrap close-in" id="pilot">
     <h2>See it on your own jobs</h2>
     <p class="line">Start with one team: two weeks, five to ten technicians, measured against your own numbers.</p>
-    <div class="acts"><a class="btn btn-white" href="https://calendar.app.google/fFpCL3WG3pJtqtC89" target="_blank" rel="noopener">Get a free demo</a></div>
+    <div class="acts"><a class="btn btn-white btn-go" href="https://calendar.app.google/fFpCL3WG3pJtqtC89" target="_blank" rel="noopener"><span>Get a free demo</span></a></div>
   </section>
   <div class="wrap">
     <div class="f-in">

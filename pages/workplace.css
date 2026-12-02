@@ -84,3 +84,11 @@
 }
 .wp-say.is-pin .wp-step.in{opacity:.5}
 .wp-say.is-pin .wp-step.in.on{opacity:1}
+
+@media (prefers-reduced-motion:reduce){
+  .wp-on .wp-box,.wp-on .wp-run{transform:none;filter:none;transition:opacity .2s ease,visibility 0s .2s}
+  .wp-on.is-1 .wp-box,.wp-on.is-2 .wp-box,.wp-on.is-3 .wp-run{transition:opacity .2s ease,visibility 0s}
+  .wp-thread{transition:opacity .2s ease}
+  .wp-on .wp-step{transform:none;transition:opacity .2s ease}
+  .wp-mk{transition:opacity .2s ease}
+}
