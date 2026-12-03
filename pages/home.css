@@ -14,10 +14,11 @@
 .home-app-win{overflow:hidden;border-radius:10px;background:#fff;box-shadow:0 0 0 1px rgba(10,11,30,.14),0 34px 70px -24px rgba(10,11,30,.55)}
 .home-app-win img{display:block;width:100%;height:auto}
 @media (max-width:760px){
-  .home-app-ph{padding:0 14px 52px}
-  .home-app-t{padding:36vw 12px 11vw}
+  .home-app-ph{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 60px);margin-inline:calc(-1*var(--gl)) calc(-1*var(--gr));padding:28px 14px 40px;border-radius:0}
+  .home-app-t{padding:0 12px 11vw}
   .home-app-t img{height:36px}
   .home-app-win{border-radius:6px}
+  @supports (height:100svh){.home-app-ph{min-height:calc(100svh - 60px)}}
 }
 
 .home-p-title{max-width:1000px;margin:0 auto clamp(40px,5vw,64px)}

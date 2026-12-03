@@ -32,8 +32,8 @@
 .ip-sheet i:nth-child(2){width:36px}
 .ip-sheet i:nth-child(3){grid-column:1/-1;width:var(--l,86%)}
 .ip-sheet i:nth-child(4){grid-column:1/-1;width:var(--m,64%)}
-.ip-sheet:nth-child(2){--y:40px;--s:.95;--b:.4px;z-index:8}
-.ip-sheet:nth-child(3){--y:76px;--s:.9;--b:.9px;z-index:7}
+.ip-sheet:nth-child(2){--y:40px;--s:.95;filter:none;z-index:8}
+.ip-sheet:nth-child(3){--y:76px;--s:.9;--b:1px;z-index:7}
 .ip-sheet:nth-child(4){--y:107px;--s:.85;--b:1.5px;z-index:6}
 .ip-sheet:nth-child(5){--y:131px;--s:.8;--b:2.2px;z-index:5}
 .ip-sheet:nth-child(6){--y:148px;--s:.755;--b:3px;z-index:4}
